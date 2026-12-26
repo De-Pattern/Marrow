@@ -3,3 +3,4 @@ release/
 build/
 listen/
 *npm-cache/
+store/
