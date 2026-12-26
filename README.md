@@ -37,8 +37,4 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 
 `src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app.
 
-`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, and `node tools/phone.mjs` for a phone. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip.
-
-## What the parts come from
-
-Some parts follow ideas from other instruments and say so where they are described: Yamaha's FM and formant synthesizers, Mutable Instruments, Whimsical Raps (Just Friends, Three Sisters, Cold Mac, Mangrove), the XAOC Leibniz system, Rob Hordijk's rungler, and De-Pattern's own Silt, Ravel, Kerf, Fascia and Junction. They are written fresh from how those things behave. They are not copies of the instruments, and have not been compared with them.
+`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, and `node tools/phone.mjs` for a phone. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip
