@@ -86,9 +86,14 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if TESTING { Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.test() } }
     }
 
-    // no pinching the page larger
-    func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
-    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { scrollView.pinchGestureRecognizer?.isEnabled = false }
+    // the page stays at its own size. Turning the pinch off is not enough, for a pinch cut short leaves the page as large as it had become: whatever makes it larger, it is put back
+    func hold(_ s: UIScrollView) {
+        s.pinchGestureRecognizer?.isEnabled = false
+        if abs(s.zoomScale - 1) > 0.001 { s.minimumZoomScale = 1; s.maximumZoomScale = 1; s.setZoomScale(1, animated: false); s.setContentOffset(.zero, animated: false) }
+    }
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) { hold(scrollView) }
+    func scrollViewDidZoom(_ scrollView: UIScrollView) { hold(scrollView) }
+    func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) { hold(scrollView) }
 
     @objc func away() { web.evaluateJavaScript("window.marrow && marrow.host.quiet()", completionHandler: nil) }
     @objc func back() { try? AVAudioSession.sharedInstance().setActive(true); web.evaluateJavaScript("window.marrow && marrow.host.ac && marrow.host.ac.resume()", completionHandler: nil) }
@@ -123,7 +128,7 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = a.request.url, url.scheme == "https" || url.scheme == "http" { UIApplication.shared.open(url) }; return nil
     }
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { journal.say("page loaded") }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { hold(w.scrollView); journal.say("page loaded") }
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { journal.say("page failed " + e.localizedDescription) }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { journal.say("page failed early " + e.localizedDescription) }
     // if the phone takes the page's memory away, it is begun again rather than left blank; the patch keeps itself after every change
@@ -153,6 +158,7 @@ final class Main: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     // ---- the test (ios/sim.sh starts the app with -marrowTest): a voice is opened on its face, a key is held, a file is sent, and what happened is said
     func test() {
         ticks += 1
+        if ticks == 2 { let s = web.scrollView; s.maximumZoomScale = 3; s.setZoomScale(2, animated: false); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { journal.say(String(format: "zoom asked 2.00, is %.2f", s.zoomScale)) } }
         let js = """
         (function () { try { var m = window.marrow; if (!m) return 'no marrow yet'; var W = window.__w || (window.__w = { n: 0, top: 0 }); W.n++;
           if (W.n === 1) { var v = m.VOICES.find(function (q) { return q.name === 'small kit, late'; }); m.open(v); m.showFace(1); m.host.wake(); setTimeout(function () { m.host.on(60, .8); }, 300); setInterval(function () { W.top = Math.max(W.top, m.face.api.level()); }, 50); }

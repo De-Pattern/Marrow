@@ -8,4 +8,6 @@ addEventListener('pointermove', e => { if (p && e.pointerId === p.id && Math.hyp
 addEventListener('pointercancel', e => { if (e.isTrusted && p) { clearTimeout(p.w); p = null; } }, true);
 addEventListener('pointerup', e => { if (!p || e.pointerId !== p.id) return; clearTimeout(p.w); const q = p; p = null; if (q.off) { tap = null; return; } const n = performance.now(); if (tap && n - tap.n < 330 && Math.hypot(tap.x - q.x, tap.y - q.y) < 26) { tap = null; give(q.t, 'dblclick', q.x, q.y); } else tap = { n, x: q.x, y: q.y }; });
 for (const k of ['dblclick', 'contextmenu']) addEventListener(k, e => { if (e.isTrusted && performance.now() - shy < 900) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-for (const k of ['gesturestart', 'gesturechange']) addEventListener(k, e => e.preventDefault(), { passive: false });
+// The page itself is never made larger: only the patch, the paper and the like come closer, by their own hand. (An iPhone also enlarges a page for any box whose letters are under 16 px: index.html.)
+for (const k of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
+for (const k of ['touchstart', 'touchmove']) document.addEventListener(k, e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });

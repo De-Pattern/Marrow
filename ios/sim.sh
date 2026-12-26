@@ -14,10 +14,10 @@ for i in $(seq 1 24); do sleep 10
   [ -n "$DATA" ] || DATA="$(xcrun simctl get_app_container "$U" "$ID" data 2>/dev/null || true)"
   L="$DATA/Documents/marrow-log.txt"
   if [ "$i" = 1 ] || [ "$i" = 3 ]; then xcrun simctl io "$U" screenshot "$SH/at-$((i * 10))s.png" > /dev/null 2>&1; fi
-  if [ -f "$L" ] && grep -q '"worker":"' "$L" && grep -qE '"loudest":(0\.0[2-9]|0\.[1-9]|1)' "$L" && grep -q '^kept ' "$L"; then OK=0; sleep 3; break; fi
+  if [ -f "$L" ] && grep -q '"worker":"' "$L" && grep -qE '"loudest":(0\.0[2-9]|0\.[1-9]|1)' "$L" && grep -q '^kept ' "$L" && grep -q '^zoom asked 2.00, is 1.00' "$L"; then OK=0; sleep 3; break; fi
 done
 xcrun simctl io "$U" screenshot "$SH/end.png" > /dev/null 2>&1
 [ -f "$L" ] && { grep -v '^test ' "$L" | head -60; grep '^test ' "$L" | tail -4; } | tee -a "$SH/log.txt"
 ls -l "$DATA/Documents" 2>/dev/null | tee -a "$SH/log.txt"
-[ "$OK" = 0 ] && echo "PASSED: a voice sounded in the app and a file from the page reached its documents" | tee -a "$SH/log.txt" || echo "FAILED: no sound, no worker answer or no file within four minutes" | tee -a "$SH/log.txt"
+[ "$OK" = 0 ] && echo "PASSED: a voice sounded in the app, a file from the page reached its documents and the page kept its size" | tee -a "$SH/log.txt" || echo "FAILED: no sound, no worker answer, no file or a page that grew within four minutes" | tee -a "$SH/log.txt"
 exit "$OK"
