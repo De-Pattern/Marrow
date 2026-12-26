@@ -30,6 +30,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `value` Value
 - out: `out`
 
+**Controller** `cc`. A knob, fader, pedal or bend on your midi keyboard, sent wherever you like. A new one listens for the first thing you move.
+
+- in: `value` Value, `low` At the bottom, `high` At the top, `smooth` Smooth
+- out: `out`
+- choices: `cc` (a number)
+
 ## Movement
 
 **Line** `line`. A drawn movement. Points can be dragged, the line between them bent. It has a soft shape and a hard one, and Morph goes from one to the other.
@@ -143,6 +149,22 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `hz` Speed, `spread` Spread, `width` Width, `shuffle` Shuffle, `reset` Reset
 - out: `a`, `b`, `c`, `d`, `e`
 
+**Bars and beats** `bar`. One tempo for everything: a ramp along each beat and along each bar, and which beat it is.
+
+- in: `tempo` Beats a minute, `beats` Beats in a bar, `reset` Restart
+- out: `beat`, `bar`, `tick`, `one`, `count`
+
+**Walk** `walk`. Takes one step at each start, a little up or a little down, and turns back at the walls.
+
+- in: `trig` Start, `step` Longest step, `low` Low wall, `high` High wall, `lean` Lean, `glide` Glide
+- out: `out`, `wall`
+
+**Strange map** `chaos`. One small sum fed its own answer. Slow, it is a movement that almost repeats. At the speed of a note it is a tone that breaks into noise.
+
+- in: `hz` Speed, `heat` Heat, `bend` Bend, `glide` Glide, `reset` Reset
+- out: `x`, `y`, `tick`
+- choices: `how` (logistic, henon, kicked spinner, gingerbread)
+
 ## Sources
 
 **Oscillator** `osc`. A plain wave: sine, triangle, saw, pulse and all between. FM goes through zero.
@@ -208,6 +230,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `hz` Pitch, `edge` Edge, `hollow` Hollow, `fm` FM, `pm` Phase
 - out: `out`, `phase`
 
+**Looper** `loop`. Records while Record is open, then plays it round. Record again and the new goes over the old. Join two buttons to Record and Empty it.
+
+- in: `in` In, `record` Record, `play` Play, `empty` Empty it, `speed` Speed, `keep` Keep the old, `from` From, `to` To, `seam` Seam, `level` Level
+- out: `out`, `pos`, `end`, `full`
+- choices: `most` (2, 5, 10, 20, 40)
+
 ## Touch
 
 **Mallet** `mallet`. Something with weight that meets a surface. Join its Surface to a body’s At and the body pushes back.
@@ -265,6 +293,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` Kick, `hz` Pitch, `ring` Ring, `drop` Drop, `diode` Diode, `lean` Lean, `drive` Drive
 - out: `out`, `coil`
+
+**Meeting** `meet`. Where three waves meet: strings tied together, or pipes that branch. Each gets back what the others sent and some of its own. Join each In to what comes from a Delay, and each out back into it.
+
+- in: `a` A, `b` B, `c` C, `wa` Weight A, `wb` Weight B, `wc` Weight C, `loss` Loss
+- out: `a`, `b`, `c`, `here`
 
 ## Percussion
 
@@ -342,6 +375,21 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `open` Open, `rise` Rise, `fall` Fall, `dark` Darken
 - out: `out`, `level`
 
+**Poles and zeros** `roots`. A filter from its bare bones: one frequency it rings at, one it swallows. A few in a row make any filter there is.
+
+- in: `in` In, `pole` Rings at, `ring` For how long, `zero` Swallows, `depth` How well, `gain` Gain
+- out: `out`, `poles`, `zeros`
+
+**All through** `through`. Lets every pitch through as loud as it was, but some later than others. One turns a click to a chirp, several blur it into a room.
+
+- in: `in` In, `time` Time, `amt` How much, `mix` Mix
+- out: `out`, `wet`
+
+**Sixteen bands** `bank`. Sixteen narrow filters side by side, their heights drawn by hand. Odd and even can go to different ears.
+
+- in: `in` In, `low` Lowest, `high` Highest, `sharp` Sharpness, `tilt` Tilt, `slide` Slide
+- out: `out`, `odd`, `even`
+
 ## Spectrum
 
 **Vocoder** `vocoder`. One sound speaks through another, band by band. Either can be anything in the patch.
@@ -365,6 +413,22 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `low` Low edge, `high` High edge
 - out: `low`, `mid`, `high`
 
+**Quarter turn** `quarter`. The same sound twice, one a quarter of a wave behind the other at every pitch. From the two come its true loudness and where it is in its wave, with no ripple.
+
+- in: `in` In, `turn` Turn
+- out: `out`, `behind`, `loud`, `where`
+
+**Two into one** `cross`. Two sounds taken apart into 512 bands and joined band by band: the tones of one with the loudness of the other, only what they share, only what they do not.
+
+- in: `a` A, `b` B, `sharp` Fine or broad, `hold` Lags, `even` Flatten A, `mix` Mix, `level` Level
+- out: `out`
+- choices: `how` (A shaped by B, both at once, the quieter of each, the louder of each, A without B)
+
+**Imprint** `imprint`. Takes a short print of one sound and puts every moment of another through it. Print a tap on a tin and the whole patch is inside the tin.
+
+- in: `in` In, `other` Print this, `take` Take a print, `size` Length, `mix` Mix, `level` Level
+- out: `out`, `wet`
+
 ## Space and time
 
 **Delay** `delay`. Gives back what went in, later. Moving the time bends the pitch.
@@ -387,6 +451,22 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `trig` Cut now, `rate` How often, `size` Size, `times` Repeats, `reach` Reaches back, `back` Backward, `edge` Edge, `shrink` Each one shorter, `duck` In place of
 - out: `out`, `cutting`
+
+**Sixteen taps** `taps`. One sound given back sixteen times, each as loud as you draw it. Far apart they are a rhythm. A few samples apart they are a filter you draw.
+
+- in: `in` In, `apart` Apart, `bend` Crowd to one end, `back` Feedback, `damp` Highs die, `wide` Wide, `mix` Mix
+- out: `l`, `r`
+
+**Squeeze** `squeeze`. A compressor: what is louder than Touch is pushed down. A ratio of 40 is a wall. Key lets another sound do the pushing.
+
+- in: `in` In, `other` In, right, `key` Key, `touch` Touch, `ratio` Ratio, `knee` Soft corner, `rise` Rise, `fall` Fall, `gain` Gain, `mix` Mix
+- out: `l`, `r`, `way`
+
+**Hush** `hush`. Shuts when it is quiet and opens when it is not, so only the blow gets through, or only what is under it.
+
+- in: `in` In, `key` Key, `touch` Opens at, `slack` Slack, `rise` Rise, `hold` Hold, `fall` Fall, `depth` How far shut
+- out: `out`, `open`
+- choices: `how` (lets the loud through, lets the quiet through)
 
 ## Small parts
 
@@ -502,6 +582,59 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `steps` Steps in one
 - out: `out`, `left`
 
+**Four by four** `grid`. Four in, four out, and a level for every crossing: sixteen of them, each of which can be moved. Feed the outs back to the ins through delays and it is a room.
+
+- in: `a` A, `b` B, `c` C, `d` D, `a1` A to 1, `a2` A to 2, `a3` A to 3, `a4` A to 4, `b1` B to 1, `b2` B to 2, `b3` B to 3, `b4` B to 4, `c1` C to 1, `c2` C to 2, `c3` C to 3, `c4` C to 4, `d1` D to 1, `d2` D to 2, `d3` D to 3, `d4` D to 4
+- out: `one`, `two`, `three`, `four`
+
+**Send** `send`. Goes to every Take of the same name with no cable between them, in and out of cells too. Several Sends of one name are added together.
+
+- in: `in` In
+- out: `out`
+
+**Take** `take`. Hears every Send of the same name. Change the name of both and they stay together.
+
+- in: `in` And this, `level` Level
+- out: `out`
+
+**Keep between** `between`. What goes past the walls stops there, comes in at the other side, or is folded back. On a loud sound the last two make new tones.
+
+- in: `in` In, `low` Low wall, `high` High wall
+- out: `out`, `past`
+- choices: `how` (stops, comes in at the other side, folds back)
+
+**Turn into** `turn`. One kind of number into another: pitch and hz, decibels and level, seconds and speed.
+
+- in: `in` In, `gain` Times
+- out: `out`
+- choices: `how` (octaves from middle c, into hz, hz, into octaves, key number, into octaves, octaves, into key number, decibels, into level, level, into decibels, seconds, into hz, octaves, into times)
+
+**Round and across** `polar`. Two numbers as a point on paper: across and up into how far and which way, or the other way about.
+
+- in: `a` Across, or far, `b` Up, or way
+- out: `a`, `b`
+- choices: `how` (across and up, into far and way, far and way, into across and up)
+
+**Ramp maths** `ramps`. Takes any ramp that climbs from 0 to 1 and makes others in step with it: faster, slower, late, bent. Feed them to a Drawn table, a Function or an Above.
+
+- in: `in` Ramp, `times` Times, `over` Over, `late` Late, `bend` Bend, `reset` Restart
+- out: `out`, `tick`, `back`, `tri`
+
+**Middle and sides** `sides`. Two ears into what they share and what they do not, and back, wider or narrower.
+
+- in: `l` Left, `r` Right, `wide` Wide, `turn` Turn
+- out: `l`, `r`, `middle`, `side`
+
+**Centre** `centre`. Takes away what does not move, so a sound sits on the middle line again. Put it after anything that leans.
+
+- in: `in` In, `hz` Below
+- out: `out`, `lean`
+
+**How it moves** `moved`. How fast something is changing, and whether it goes up, down or stays.
+
+- in: `in` In, `least` Counts as still, `smooth` Smooth
+- out: `speed`, `step`, `up`, `down`, `still`
+
 ## Logic
 
 **Above** `compare`. Open while A is above B. Slack stops it chattering.
@@ -543,6 +676,48 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `which` Which, `fade` Fade
 - out: `a`, `b`, `c`, `d`
+
+**Count** `count`. Adds one at each tick, between any two numbers, round and round or there and back. Through is how far along it is, 0 to 1.
+
+- in: `in` Up, `down` Down, `reset` Reset, `low` Lowest, `high` Highest, `by` By
+- out: `out`, `through`, `end`
+- choices: `how` (round and round, there and back, stops at the end)
+
+**Bag** `bag`. Draws numbers out of a bag without looking, each once, until it is empty. Then all go back in.
+
+- in: `trig` Draw, `count` How many, `refill` Fill it again
+- out: `out`, `through`, `end`
+
+**Likely next** `likely`. Four places and how likely it is to go from each to each other. Draw the odds: four bars from the first place, four from the second, and so on.
+
+- in: `trig` Go, `heat` Any way it likes, `reset` Back to the first
+- out: `at`, `a`, `b`, `c`, `d`
+
+**Take turns** `turns`. Each blow goes to the next of up to eight: in order, there and back, or by chance but never the same one twice.
+
+- in: `in` In, `count` How many, `reset` Restart
+- out: `a`, `b`, `c`, `d`, `e`, `f`, `g`, `h`, `at`
+- choices: `how` (in order, there and back, by chance)
+
+**Hand along** `pass`. At each tick A looks at what comes in, and gives what it had to B, B to C, C to D. One tune becomes a round.
+
+- in: `in` In, `clock` Tick
+- out: `a`, `b`, `c`, `d`
+
+**Even spread** `spread`. So many hits laid as evenly as they will go over so many steps. Three over eight is a rhythm half the world knows.
+
+- in: `clock` Clock, `hits` Hits, `steps` Over, `turn` Turned by, `reset` Restart
+- out: `out`, `rest`, `first`, `at`
+
+**Time between** `since`. A stopwatch: how long between one tick and the next, as seconds and as a speed. Play a beat by hand and send Speed to a clock.
+
+- in: `in` Tick, `most` Give up after
+- out: `time`, `speed`, `now`
+
+**Not too often** `patient`. Lets a tick through, then none until the time is up.
+
+- in: `in` In, `time` Wait
+- out: `out`, `missed`
 
 ## Bits
 
@@ -598,6 +773,24 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `range` Range, `base` Lowest
 - out: `out`, `moved`
+
+## Measuring
+
+**Scope** `scope`. An oscilloscope. Join anything to A and B, press the small square on it to switch it on, and look closer in the strip below. Off, it costs nothing.
+
+- in: `a` A, `b` B, `time` Across
+- out: `a`, `b`
+- choices: `on` (off, on)
+
+**Measure** `measure`. What a sound is, in numbers that can move other things: how loud, its peak, how far it leans, how bright, how noisy.
+
+- in: `in` In, `over` Over
+- out: `loud`, `peak`, `middle`, `bright`, `noisy`
+
+**Hears a blow** `onset`. Ticks when something in a sound begins: a drum, a pluck, a tap on the microphone. Join it to a Mallet and your table is the drum.
+
+- in: `in` In, `touch` Touch, `least` Quieter is nothing, `wait` Wait
+- out: `out`, `hard`
 
 ## Out
 

@@ -1,6 +1,6 @@
 # marrow
 
-A place to build synthesizers from their smallest parts: by cable, by drawn line, by hand, and by code when you want it. It runs in a browser, on a phone too, or as a program for Windows or iPhone. **[Open it here](https://de-pattern.github.io/Marrow/).** Nothing in it is sampled.
+A place to build synthesizers from their smallest parts: by cable, by drawn line, by hand, and by code when you want it. It runs in a browser, on a phone too, or as a program for Windows, Mac, Android or iPhone. **[Open it here](https://de-pattern.github.io/Marrow/).** Nothing in it is sampled.
 
 - **Parts** are joined by cables. Sound and movement are the same thing, so anything can move anything, at any speed.
 - **Every cable has an amount**, and other cables can move that amount, as deep as you like. Loops are allowed.
@@ -9,6 +9,8 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Ink** is a movement made of dots on paper. A sweep crosses them, in a circle, a pendulum or a spiral, and each dot is a tiny blow. The dots are alive: they clump, stretch into strings and break, so the pattern rewrites itself. Tension and snap can move other things.
 - **Any cable can be thick**, from oil to tar: what moves in it hangs back, stretches, and lets go.
 - **Byte steps, queues, pins and a graph** make sequences out of switches and cords.
+- **An oscilloscope**, with its own switch: the wave, its spectrum, one sound against another, and its pitch and level in numbers. Off, it costs nothing.
+- **Counting, choosing and measuring**: counters, bags, odds, turns, even spreads, ramps in step, a looper, and parts that hear a blow or say how bright a sound is.
 - **Cells** are parts made of parts. `three sisters` and `cold survey` are cells: go in and see how they are made.
 - **Every part opens** into its recipe, a few lines that can be changed while it sounds.
 - **Faces**: a few knobs, faders, pads and lines laid out over a patch turn it into a voice for somebody to play. One knob can move many numbers. Presets go with it.
@@ -21,6 +23,8 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 ## Running it
 
 Windows: take `Marrow-win64.zip` from the releases, unpack all of it, run `Marrow.exe`. It is not signed, so Windows asks once.
+
+Mac: take `Marrow-mac.zip` ([docs/MAC.md](docs/MAC.md)). Android 8 or later: take `Marrow-android.apk` ([docs/ANDROID.md](docs/ANDROID.md)). Neither is signed by a store, so each asks once.
 
 iPhone and iPad: open the page in Safari, or sideload `Marrow-ios-unsigned.ipa`: [docs/IPHONE.md](docs/IPHONE.md).
 
@@ -35,6 +39,6 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 
 ## Files
 
-`src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app.
+`src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app, `android/` the Android app.
 
-`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, and `node tools/phone.mjs` for a phone. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip
+`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, `node tools/ui5.mjs` for the scope, and `node tools/phone.mjs` for a phone. `node tools/more.mjs` measures the parts in `src/more.js`. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip

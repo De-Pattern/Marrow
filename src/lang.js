@@ -43,6 +43,9 @@ function check(src, d, bad) {
 // port units. exp: what comes in by cable counts in octaves (or doublings); lin: it is added
 export const UNITS = { sig: { lin: 1 }, amt: { lin: 1 }, bi: { lin: 1 }, n: { lin: 1 }, oct: { lin: 1, show: 'oct' }, hzl: { lin: 1, show: 'Hz' }, db: { lin: 1, show: 'dB' }, hz: { exp: 1, show: 'Hz' }, s: { exp: 1, show: 's' }, x: { exp: 1, show: '×' } };
 
+// a Take hears every Send that has its name, wherever either of them is
+const nameKey = n => String(n.name || '').trim().toLowerCase();
+function air(nodes, cables) { const s = nodes.filter(n => n.kind === 'send'); if (s.length) for (const t of nodes) if (t.kind === 'take') for (const q of s) if (nameKey(q) === nameKey(t)) cables.push({ id: `${t.id}_${q.id}_air`, from: [q.id, 'out'], to: [t.id, 'in'], amt: 1, curve: 'line' }); }
 // cells opened, so that only parts are left
 export function flatten(patch) {
   const nodes = [], cables = [], go = (P, pre, deep) => { if (deep > 12) throw new Error('Cells are nested too deep.');
@@ -53,7 +56,7 @@ export function flatten(patch) {
     for (const c of P.cables || []) { if (c.off) continue; const from = ref(c.from, 1), to = c.to[0] === 'cable' ? ['cable', nm(c.to[1])] : ref(c.to, 0); cables.push({ id: nm(c.id), from, to, amt: Number.isFinite(+c.amt) ? +c.amt : 1, curve: CURVES[c.curve] ? c.curve : 'line' });
       // a thick cable: its movement goes through a syrup of its own first (ink.js)
       if (c.syrup) { const q = cables[cables.length - 1], id = nm(c.id) + '_thick', inn = {}; for (const k in KIT.syrup.in) if (k !== 'in' && Number.isFinite(+c.syrup[k])) inn[k] = +c.syrup[k]; nodes.push({ id, kind: 'syrup', name: 'thick cable', in: inn }); cables.push({ id: nm(c.id) + '_in', from: q.from, to: [id, 'in'], amt: 1, curve: 'line' }); q.from = [id, 'out']; } } };
-  go(patch, '', 0); const have = new Set(cables.map(c => c.id)); return { nodes, cables: cables.filter(c => c.to[0] !== 'cable' || have.has(c.to[1])) };
+  go(patch, '', 0); air(nodes, cables); const have = new Set(cables.map(c => c.id)); return { nodes, cables: cables.filter(c => c.to[0] !== 'cable' || have.has(c.to[1])) };
 }
 
 // a recipe's text into the running language
@@ -72,9 +75,9 @@ function toC(s) {
 // a clock, a pattern or a button that goes by itself: one for all the notes, deaf to the keys. While a patch has one, a note is always standing by for it to play
 function alone(n) { const k = KIT[n.kind === 'own' ? n.from : n.kind] || {}; if (!(k.always || n.runs && k.runs)) return; const f = s => s && s.replace(/\bSTRIKE\b/g, '0').replace(/\bGATE\b/g, '1'); n.free = 1; n.once = 1; n.d = { ...n.d, bus: 1, run: f(n.d.run) }; for (const q of ['coef', 'init']) if (n.d[q]) n.d[q] = f(n.d[q]); if (n.kind === 'func') n.set = { ...n.set, start: 1 }; }
 // outs that are a blow or a gate, not a height: a note that is on its way out hears no more of them
-export const blow = (n, o) => ['clock', 'moons', 'push'].includes(n.kind) || n.kind === 'beat' && o !== 'step' || /^(gate|tick|end|over)\d?$/.test(o);
-export function plan(patch) {
-  const { nodes, cables } = flatten(patch), by = new Map(); nodes.forEach((n, i) => { if (by.has(n.id)) throw new Error(`Two parts are both called "${n.id}".`); n.d = defOf(n); n.i = i; by.set(n.id, n); }); nodes.forEach(alone);
+export const blow = (n, o) => ['clock', 'moons', 'push'].includes(n.kind) || n.kind === 'beat' && o !== 'step' || n.kind === 'bar' && o === 'one' || /^(gate|tick|end|over)\d?$/.test(o);
+export function plan(patch, lang) {
+  const { nodes, cables } = flatten(patch), by = new Map(); nodes.forEach((n, i) => { if (n.kind === 'scope' && lang === 'c') n.set = { ...n.set, on: 0 }; if (by.has(n.id)) throw new Error(`Two parts are both called "${n.id}".`); n.d = defOf(n); n.i = i; by.set(n.id, n); }); nodes.forEach(alone);
   const cab = new Map(cables.map(c => [c.id, c])), into = new Map(), onto = new Map(); for (const c of cables) { const f = by.get(c.from[0]); if (!f) throw new Error(`A cable comes from "${c.from[0]}", which is not there.`); if (!f.d.out.includes(c.from[1])) throw new Error(`"${f.name || f.d.label}" has no out called "${c.from[1]}".`);
     if (c.to[0] === 'cable') { (onto.get(c.to[1]) || onto.set(c.to[1], []).get(c.to[1])).push(c); continue; } const t = by.get(c.to[0]); if (!t) throw new Error(`A cable goes to "${c.to[0]}", which is not there.`); if (!t.d.in[c.to[1]]) throw new Error(`"${t.name || t.d.label}" has no port called "${c.to[1]}".`); const k = c.to.join('.'); (into.get(k) || into.set(k, []).get(k)).push(c); }
   // the cables that reach a part, straight or by way of another cable
@@ -93,7 +96,7 @@ export function plan(patch) {
 }
 
 export function compile(patch, lang = 'js') {
-  const L = plan(patch), C = lang === 'c', { order, once, into, onto, by } = L, voices = Math.max(1, Math.min(MAXV, patch.voices | 0 || 8));
+  const L = plan(patch, lang), C = lang === 'c', { order, once, into, onto, by } = L, voices = Math.max(1, Math.min(MAXV, patch.voices | 0 || 8));
   // numbers a hand can turn: settings and cable amounts
   const params = [], pid = new Map(), par = (key, v) => { if (!pid.has(key)) { pid.set(key, params.length); params.push([key, Number.isFinite(+v) ? +v : 0]); } return `P[${pid.get(key)}]`; };
   const num = v => { const s = String(v); return C && !/[.e]/.test(s) ? s + '.0' : s; };
@@ -106,7 +109,7 @@ export function compile(patch, lang = 'js') {
     for (const o of d.out) S[w].push([`${n.id}o_${o}`, 0]); for (const k in d.st || {}) S[w].push([`${n.id}_${k}`, typeof d.st[k] === 'function' ? d.st[k](k => setOf(d, n, k), n) : d.st[k]]); if (/@r\b/.test(d.run + (d.coef || '') + (d.init || ''))) S[w].push([`${n.id}_r`, 'seed']);
     for (const k in d.arr || {}) A[w].push([`${n.id}_${k}`, typeof d.arr[k] === 'function' ? d.arr[k](k => setOf(d, n, k), n) : d.arr[k], n.id, k]);
     for (const k in d.data || {}) { const [len, def] = d.data[k], a = (n.data && n.data[k]) || def(n), size = len || Math.max(8, a.length); D.push([`${n.id}d_${k}`, size, Array.from({ length: size }, (_, i) => Number.isFinite(+a[i]) ? +a[i] : 0), n.id, k]); }
-    if (d.show) show[n.id] = d.show.map(k => `${n.id}_${k}`);
+    if (d.show && !(d.scope && setOf(d, n, 'on') < 0.5)) show[n.id] = d.show.map(k => `${n.id}_${k}`);
     let ins = ''; const all = (d.coef || '') + d.run; for (const p in d.in) { if (!new RegExp('\\$' + p + '\\b').test(all)) continue; const cs = into.get(n.id + '.' + p) || [], u = UNITS[d.in[p][1]] || UNITS.n, key = n.src && p === 'in' ? n.src.join('.') : n.id + '.' + p, b = par(key, n.in && n.in[p] !== undefined ? n.in[p] : d.in[p][0]); const sum = cs.map(c => one(c, g, undefined, g && (d.bus || n.up) ? 1 : 0)).join('+'); ins += `${C ? 'double' : 'const'} ${n.id}i_${p}=${!cs.length ? b : u.exp ? `${b}*exp2(${sum})` : `${b}+${sum}`};`; }
     body[w] += `{/* ${(n.name || d.label || n.kind).replace(/[^\w ]/g, '')} */${ins}${d.coef ? (n.fast ? '{' : `if((i&15)${C ? '==' : '==='}0){`) + t(d.coef) + '}' : ''}${t(d.run)}}\n`; if (d.init) inits[w] += `{${t(d.init)}}\n`; tap[w].push(`${n.id}o_${d.out[0] || 'none'}`);
   }

@@ -1,0 +1,30 @@
+# The Mac program: made on a Mac for every tag v<number>, or for a push to the branch mac-try, and started there once. Not signed with a paid certificate: docs/MAC.md.
+name: mac
+on:
+  push:
+    branches: [mac-try]
+    tags: ['v*']
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/pack.mjs --mac
+      - run: npm install --no-save playwright > /dev/null; mkdir -p build; node tools/macstart.mjs 2>&1 | tee build/mac-start.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-started, path: build/mac-start.*, if-no-files-found: ignore }
+      - name: Onto the release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then T="$GITHUB_REF_NAME"; for i in $(seq 1 30); do gh release view "$T" > /dev/null 2>&1 && break; sleep 20; done
+          else T=mac-try-build; gh release view "$T" > /dev/null 2>&1 || gh release create "$T" --prerelease --target "$GITHUB_SHA" --title "Mac build, for trying" --notes "Unsigned. Not a numbered version."; fi
+          gh release upload "$T" release/Marrow-mac.zip --clobber

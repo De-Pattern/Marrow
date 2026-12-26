@@ -1,9 +1,9 @@
 // Every part of Marrow, each a short recipe in the language that lang.js explains.
-import { INK, SYRUP } from './ink.js';
+import { INK, SYRUP } from './ink.js'; import { more } from './more.js';
 // in: port: [value, unit, low, high, label]   units: sig (sound or movement), amt 0..1, bi -1..1, n number, oct octaves, hz, s seconds, x times, hzl Hz that can be minus, db
 // ctl: a movement, not a sound   pass: as fast or slow as what comes in   once: runs once for all the notes   track: follows the note when it is added
 const def = (o => (k, d) => { o[k] = d; d.set = d.set || {}; return d; }), K = {}, add = def(K); export const KIT = K;
-export const GROUPS = ['Playing', 'Movement', 'Sources', 'Touch', 'Bodies', 'Percussion', 'Filters', 'Spectrum', 'Space and time', 'Small parts', 'Logic', 'Bits', 'Out'];
+export const GROUPS = ['Playing', 'Movement', 'Sources', 'Touch', 'Bodies', 'Percussion', 'Filters', 'Spectrum', 'Space and time', 'Small parts', 'Logic', 'Bits', 'Measuring', 'Out'];
 const U = '(@r*4.656612873077393e-10)', ROLL = '@r=LCG(@r);';
 const T3 = [0, ['once', 'hold at the marked point', 'go round']];
 
@@ -237,5 +237,7 @@ add('moons', { label: 'Five pulses', group: 'Movement', ctl: 1, about: 'One cloc
 
 add('pan', { label: 'Pan', group: 'Out', about: 'Between the two ears.', in: { in: [0, 'sig', -1, 1, 'In'], pan: [0, 'bi', -1, 1, 'Pan'], level: [1, 'n', 0, 2, 'Level'] }, out: ['l', 'r'], run: 'let a=(clamp($pan,-1,1)+1)*0.125;%l=$in*$level*sn(a+0.25)*1.414;%r=$in*$level*sn(a)*1.414;' });
 add('out', { label: 'Out', group: 'Out', once: 1, about: 'To your ears.', in: { in: [0, 'sig', -1, 1, 'Both'], left: [0, 'sig', -1, 1, 'Left'], right: [0, 'sig', -1, 1, 'Right'], level: [0.7, 'n', 0, 2, 'Level'] }, out: ['l', 'r'], run: '%l=($in+$left)*$level;%r=($in+$right)*$level;' });
+// ---- and the rest
+more(add, { U, ROLL, P2, HP });
 // ---- parts that can go by themselves, whether a key is down or not
-for (const k of ['clock', 'lfo', 'func', 'steps', 'word', 'graph', 'phrase', 'beat', 'moons']) KIT[k].runs = 1;
+for (const k of ['clock', 'lfo', 'func', 'steps', 'word', 'graph', 'phrase', 'beat', 'moons', 'bar']) KIT[k].runs = 1;

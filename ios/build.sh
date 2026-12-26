@@ -15,7 +15,7 @@ echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios
 make() {   # sdk, target, folder, platform as the list wants it, platform in small letters
   local APP="$OUT/$3/Marrow.app"; mkdir -p "$APP"
   xcrun --sdk "$1" swiftc -target "$2" -O -parse-as-library ios/Main.swift -o "$APP/Marrow" -framework UIKit -framework WebKit -framework AVFoundation
-  mkdir "$APP/www"; cp -R index.html manifest.webmanifest icon-180.png icon-512.png app src patches "$APP/www/"; cp "$OUT"/icons/*.png "$APP/"
+  mkdir "$APP/www"; cp -R index.html manifest.webmanifest icon-180.png icon-512.png favicon.ico app src patches "$APP/www/"; cp "$OUT"/icons/*.png "$APP/"
   sed -e "s/@VERSION@/$V/" -e "s/@BUILD@/${GITHUB_RUN_NUMBER:-1}/" -e "s/@PLATFORM@/$4/" -e "s/@platform@/$5/" ios/Info.plist > "$APP/Info.plist"; plutil -lint "$APP/Info.plist"
   printf 'APPL????' > "$APP/PkgInfo"
   # the same icon as the phone's own catalogue of pictures, where the home screen looks first; without it the loose files above still serve
