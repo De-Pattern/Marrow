@@ -1,6 +1,6 @@
 // Marrow as a program of its own: one window on the same page the browser gets, read from inside the program and from nowhere else.
 const { app, BrowserWindow, Menu, protocol, session, shell } = require('electron'), fs = require('node:fs'), path = require('node:path');
-const ROOT = path.join(__dirname, 'web'), HOME = 'marrow://app/', TY = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+const ROOT = path.join(__dirname, 'web'), HOME = 'marrow://app/', TY = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp' };
 protocol.registerSchemesAsPrivileged([{ scheme: 'marrow', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.env.MARROW_DATA) app.setPath('userData', process.env.MARROW_DATA);

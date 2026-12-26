@@ -50,7 +50,9 @@ export function flatten(patch) {
     for (const n of P.nodes || []) { if (!SAFE.test(n.id)) throw new Error('A part has a name that cannot be used.');
       if (n.kind === 'note' && n.off) continue; if (n.kind === 'cell') { go(n.inside || { nodes: [], cables: [] }, nm(n.id) + '_', deep + 1); for (const m of (n.inside || {}).nodes || []) if (m.kind === 'inlet') { const t = nodes.find(q => q.id === nm(n.id) + '_' + m.id); t.in = { in: n.in && n.in[m.id] !== undefined ? n.in[m.id] : (m.in && m.in.in) || 0 }; t.src = [nm(n.id), m.id]; } if (n.once) for (const q of nodes) if (q.id.startsWith(nm(n.id) + '_')) q.once = 1; continue; }
       nodes.push(Object.assign({}, n, { id: nm(n.id) })); }
-    for (const c of P.cables || []) { if (c.off) continue; const from = ref(c.from, 1), to = c.to[0] === 'cable' ? ['cable', nm(c.to[1])] : ref(c.to, 0); cables.push({ id: nm(c.id), from, to, amt: Number.isFinite(+c.amt) ? +c.amt : 1, curve: CURVES[c.curve] ? c.curve : 'line' }); } };
+    for (const c of P.cables || []) { if (c.off) continue; const from = ref(c.from, 1), to = c.to[0] === 'cable' ? ['cable', nm(c.to[1])] : ref(c.to, 0); cables.push({ id: nm(c.id), from, to, amt: Number.isFinite(+c.amt) ? +c.amt : 1, curve: CURVES[c.curve] ? c.curve : 'line' });
+      // a thick cable: its movement goes through a syrup of its own first (ink.js)
+      if (c.syrup) { const q = cables[cables.length - 1], id = nm(c.id) + '_thick', inn = {}; for (const k in KIT.syrup.in) if (k !== 'in' && Number.isFinite(+c.syrup[k])) inn[k] = +c.syrup[k]; nodes.push({ id, kind: 'syrup', name: 'thick cable', in: inn }); cables.push({ id: nm(c.id) + '_in', from: q.from, to: [id, 'in'], amt: 1, curve: 'line' }); q.from = [id, 'out']; } } };
   go(patch, '', 0); const have = new Set(cables.map(c => c.id)); return { nodes, cables: cables.filter(c => c.to[0] !== 'cable' || have.has(c.to[1])) };
 }
 
@@ -75,7 +77,9 @@ export function plan(patch) {
   const under = (c, seen = new Set()) => { if (seen.has(c.id)) return []; seen.add(c.id); return [c, ...(onto.get(c.id) || []).flatMap(q => under(q, seen))]; };
   const feeds = n => Object.keys(n.d.in).flatMap(p => (into.get(n.id + '.' + p) || []).flatMap(c => under(c)));
   // everything after a part that runs once for all the notes also runs once
-  const once = new Set(nodes.filter(n => n.kind === 'out' || (n.once !== undefined ? n.once : n.d.once)).map(n => n.id)); for (let go = 1; go;) { go = 0; for (const n of nodes) if (!once.has(n.id) && !n.d.perNote && feeds(n).some(c => once.has(c.from[0]))) { const f = feeds(n); if (f.some(c => once.has(c.from[0]) && !loops(n.id, c.from[0]))) { once.add(n.id); go = 1; } } }
+  const once = new Set(nodes.filter(n => n.kind === 'out' || (n.once !== undefined ? n.once : n.d.once)).map(n => n.id)); const pulls = id => once.has(id) && !by.get(id).d.bus; for (let go = 1; go;) { go = 0; for (const n of nodes) if (!once.has(n.id) && !n.d.perNote && feeds(n).some(c => pulls(c.from[0]))) { const f = feeds(n); if (f.some(c => pulls(c.from[0]) && !loops(n.id, c.from[0]))) { once.add(n.id); go = 1; } } }
+  // a movement that only goes to a part shared by all the notes (Ink) is shared too: one sway for one paper, not one for each note
+  { const goes = new Map(nodes.map(n => [n.id, []])); for (const n of nodes) for (const c of feeds(n)) goes.get(c.from[0]).push(n); for (let go = 1; go;) { go = 0; for (const n of nodes) { const t = goes.get(n.id); if (once.has(n.id) || n.d.perNote || !(n.d.ctl || n.d.pass) || n.once !== undefined || !t.length) continue; if (t.every(q => once.has(q.id)) && t.some(q => q.d.bus || q.up) && feeds(n).every(c => { const f = by.get(c.from[0]); return once.has(f.id) || f.d.perNote || f.d.ctl && goes.get(f.id).every(q => q === n || once.has(q.id)); })) { once.add(n.id); n.up = 1; go = 1; } } } }
   function loops(a, b) { const seen = new Set([a]), q = [a]; while (q.length) { const x = q.pop(); for (const n of nodes) if (!seen.has(n.id) && feeds(n).some(c => c.from[0] === x)) { if (n.id === b) return true; seen.add(n.id); q.push(n.id); } } return false; }
   // the order: each after what it hears; what closes a loop is heard one sample late
   const order = [], mark = new Map(), late = new Set(), walk = n => { mark.set(n.id, 1); for (const c of feeds(n)) { const s = by.get(c.from[0]); if (once.has(s.id) !== once.has(n.id)) continue; if (mark.get(s.id) === 1) late.add(c.id); else if (!mark.get(s.id)) walk(s); } mark.set(n.id, 2); order.push(n); }; for (const n of nodes) if (!mark.get(n.id)) walk(n);
@@ -90,8 +94,8 @@ export function compile(patch, lang = 'js') {
   const params = [], pid = new Map(), par = (key, v) => { if (!pid.has(key)) { pid.set(key, params.length); params.push([key, Number.isFinite(+v) ? +v : 0]); } return `P[${pid.get(key)}]`; };
   const num = v => { const s = String(v); return C && !/[.e]/.test(s) ? s + '.0' : s; };
   const cross = [], xid = new Map(), back = [], bid = new Map();
-  const src = (c, here) => { const f = by.get(c.from[0]), v = `${f.id}o_${c.from[1]}`; if (once.has(f.id) === here) return v; const k = v; if (here) { if (!xid.has(k)) { xid.set(k, cross.length); cross.push([f, v]); } return `X[${xid.get(k)}*${CH}+i]`; } if (!bid.has(k)) { bid.set(k, back.length); back.push(v); } return `B[${bid.get(k)}*${CH}+i]`; };
-  const amount = (c, here, seen) => { let a = par('cable.' + c.id, c.amt); for (const q of onto.get(c.id) || []) if (!seen.has(q.id)) a += '+' + one(q, here, new Set([...seen, q.id])); return a; }, one = (c, here, seen = new Set([c.id])) => { const a = amount(c, here, seen); return `${fix(CURVES[c.curve](src(c, here)))}*(${a})`; }, fix = s => C ? toC(s) : s;
+  const src = (c, here, held) => { const f = by.get(c.from[0]), v = `${f.id}o_${c.from[1]}`; if (once.has(f.id) === here) return v; const k = held ? v + '!' : v; if (here) { if (!xid.has(k)) { xid.set(k, cross.length); cross.push([f, v, held]); } return `X[${xid.get(k)}*${CH}+i]`; } if (!bid.has(k)) { bid.set(k, back.length); back.push(v); } return `B[${bid.get(k)}*${CH}+i]`; };
+  const amount = (c, here, seen, held) => { let a = par('cable.' + c.id, c.amt); for (const q of onto.get(c.id) || []) if (!seen.has(q.id)) a += '+' + one(q, here, new Set([...seen, q.id]), held); return a; }, one = (c, here, seen = new Set([c.id]), held = 0) => { const a = amount(c, here, seen, held); return `${fix(CURVES[c.curve](src(c, here, held)))}*(${a})`; }, fix = s => C ? toC(s) : s;
   const S = { v: [], g: [] }, A = { v: [], g: [] }, D = [], body = { v: '', g: '' }, inits = { v: '', g: '' }, tap = { v: [], g: [] }, show = {};
   for (const n of order) {
     const g = once.has(n.id), w = g ? 'g' : 'v', d = n.d, lit = k => num(setOf(d, n, k)), t = s => tr(s, n.id, d, n, lang, lit, k => into.has(n.id + '.' + k) ? '1' : '0');
@@ -99,7 +103,7 @@ export function compile(patch, lang = 'js') {
     for (const k in d.arr || {}) A[w].push([`${n.id}_${k}`, typeof d.arr[k] === 'function' ? d.arr[k](k => setOf(d, n, k), n) : d.arr[k], n.id, k]);
     for (const k in d.data || {}) { const [len, def] = d.data[k], a = (n.data && n.data[k]) || def(n), size = len || Math.max(8, a.length); D.push([`${n.id}d_${k}`, size, Array.from({ length: size }, (_, i) => Number.isFinite(+a[i]) ? +a[i] : 0), n.id, k]); }
     if (d.show) show[n.id] = d.show.map(k => `${n.id}_${k}`);
-    let ins = ''; const all = (d.coef || '') + d.run; for (const p in d.in) { if (!new RegExp('\\$' + p + '\\b').test(all)) continue; const cs = into.get(n.id + '.' + p) || [], u = UNITS[d.in[p][1]] || UNITS.n, key = n.src && p === 'in' ? n.src.join('.') : n.id + '.' + p, b = par(key, n.in && n.in[p] !== undefined ? n.in[p] : d.in[p][0]); const sum = cs.map(c => one(c, g)).join('+'); ins += `${C ? 'double' : 'const'} ${n.id}i_${p}=${!cs.length ? b : u.exp ? `${b}*exp2(${sum})` : `${b}+${sum}`};`; }
+    let ins = ''; const all = (d.coef || '') + d.run; for (const p in d.in) { if (!new RegExp('\\$' + p + '\\b').test(all)) continue; const cs = into.get(n.id + '.' + p) || [], u = UNITS[d.in[p][1]] || UNITS.n, key = n.src && p === 'in' ? n.src.join('.') : n.id + '.' + p, b = par(key, n.in && n.in[p] !== undefined ? n.in[p] : d.in[p][0]); const sum = cs.map(c => one(c, g, undefined, g && (d.bus || n.up) ? 1 : 0)).join('+'); ins += `${C ? 'double' : 'const'} ${n.id}i_${p}=${!cs.length ? b : u.exp ? `${b}*exp2(${sum})` : `${b}+${sum}`};`; }
     body[w] += `{/* ${(n.name || d.label || n.kind).replace(/[^\w ]/g, '')} */${ins}${d.coef ? (n.fast ? '{' : `if((i&15)${C ? '==' : '==='}0){`) + t(d.coef) + '}' : ''}${t(d.run)}}\n`; if (d.init) inits[w] += `{${t(d.init)}}\n`; tap[w].push(`${n.id}o_${d.out[0] || 'none'}`);
   }
   return { L, params, pid, cross, back, S, A, D, body, inits, tap, show, voices, out: order.filter(n => n.kind === 'out') };
@@ -111,9 +115,9 @@ const sat=x=>x>3?1:x<-3?-1:x*(27+x*x)/(27+9*x*x),sn=p=>{let x=p-floor(p);x=x>0.7
 const pull = (S, A, st, ar) => `${S.length ? 'let ' + S.map((s, i) => `${s[0]}=${st}[${i}]`).join(',') + ';' : ''}${A.length ? 'const ' + A.map((a, i) => `${a[0]}=${ar}[${i}]`).join(',') + ';' : ''}`, push = (S, st) => S.map((s, i) => `${st}[${i}]=${s[0]};`).join('');
 const seedOf = (name, salt) => { let h = 2166136261 ^ salt; for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 13)) | 1; };
 export function toJS(patch) {
-  const Q = compile(patch, 'js'), { S, A, D, body, inits, cross, back, params, voices, out } = Q, seeds = (w, v) => S[w].map(s => s[1] === 'seed' ? seedOf(s[0], v) : s[1]);
+  const Q = compile(patch, 'js'), { S, A, D, body, inits, cross, back, params, voices, out } = Q, heldK = cross.map((c, k) => c[2] ? k : -1).filter(k => k >= 0), seeds = (w, v) => S[w].map(s => s[1] === 'seed' ? seedOf(s[0], v) : s[1]);
   const code = `'use strict';${HELP}
-const NV=${voices},CH=${CH},P=Float64Array.from(${JSON.stringify(params.map(p => p[1]))}),T=Float64Array.from(P),X=new Float64Array(${Math.max(1, cross.length)}*CH),B=new Float64Array(${Math.max(1, back.length)}*CH);
+const NV=${voices},CH=${CH},P=Float64Array.from(${JSON.stringify(params.map(p => p[1]))}),T=Float64Array.from(P),X=new Float64Array(${Math.max(1, cross.length)}*CH),B=new Float64Array(${Math.max(1, back.length)}*CH),XH=new Float64Array(${Math.max(1, cross.length)});
 ${D.map(d => `let ${d[0]}=Float64Array.from(${JSON.stringify(d[2])});`).join('\n')}
 const S0=[${Array.from({ length: voices }, (_, v) => JSON.stringify(seeds('v', v + 1))).join(',')}],G0=${JSON.stringify(seeds('g', 99))};
 const VS=S0.map(s=>Float64Array.from(s)),GS=Float64Array.from(G0),VA=S0.map(()=>[${A.v.map(a => `new Float64Array(${a[1]})`).join(',')}]),GA=[${A.g.map(a => `new Float64Array(${a[1]})`).join(',')}];
@@ -127,7 +131,7 @@ function voice(q,n){const v=q.i,VSv=VS[v],VAv=VA[v],GATE=q.gate,PITCH=q.pitch,VE
 const tap=v===newest;let f=q.fade;const df=q.next?-1/64:0;
 for(let i=0;i<n;i++){
 ${body.v}
-f=max(0,f+df);${cross.map((c, k) => `{const y=${c[1]};${c[0].d.ctl ? '' : 'const a=y<0?-y:y;if(a>pk)pk=a;'}X[${k * CH}+i]+=y*f;}`).join('')}
+f=max(0,f+df);${cross.map((c, k) => c[2] ? `if(tap)X[${k * CH}+i]=XH[${k}]=${c[1]};` : `{const y=${c[1]};${c[0].d.ctl ? '' : 'const a=y<0?-y:y;if(a>pk)pk=a;'}X[${k * CH}+i]+=y*f;}`).join('')}
 if(tap&&tv<256){${Q.tap.v.map((s, k) => `TAPV[${k * 256}+tv]=${s};`).join('')}tv++;}STRIKE=0;}
 ${push(S.v, 'VSv')}q.fade=f;
 if(!(pk-pk===0)${S.v.length ? `||!((${S.v.map(s => s[0]).join('+')})*0===0)` : ''}){vclear(v);broke++;q.on=0;for(let k=0;k<X.length;k++)if(!(X[k]-X[k]===0))X[k]=0;return;}
@@ -142,7 +146,7 @@ hand(x,y,s,d){HX=x;HY=y;HS=s;HD=d;},press(x){PRESS=x;},
 set(k,v,now){if(+v-+v===0){T[k]=+v;if(now)P[k]=+v;}},
 data(k,a){switch(k){${D.map((d, k) => `case ${k}:${d[1] > 4096 ? `${d[0]}=Float64Array.from(a);` : `for(let i=0;i<${d[0]}.length;i++)${d[0]}[i]=+a[i]||0;`}break;`).join('')}}},
 ext(l,r){EL=l;ER=r;},
-run(L,R,n,o=0){for(let at=0;at<n;at+=CH){const m=min(CH,n-at);X.fill(0);for(let k=0;k<P.length;k++){const d=T[k]-P[k];if(d!==0)P[k]=abs(d)<1e-9*(1+abs(T[k]))?T[k]:P[k]+d*0.3;}
+run(L,R,n,o=0){for(let at=0;at<n;at+=CH){const m=min(CH,n-at);X.fill(0);${heldK.map(k => `X.fill(XH[${k}],${k * CH},${k * CH + CH});`).join('')}for(let k=0;k<P.length;k++){const d=T[k]-P[k];if(d!==0)P[k]=abs(d)<1e-9*(1+abs(T[k]))?T[k]:P[k]+d*0.3;}
 EXO=at+o;for(const q of V)if(q.on){if(q.next&&q.fade<=0)start(q,q.next);if(q.pitch!==q.to){const g=GLIDE>0?1-exp(-m/(GLIDE*SR*0.3)):1;q.pitch+=(q.to-q.pitch)*g;if(abs(q.to-q.pitch)<1e-5)q.pitch=q.to;}voice(q,m);}
 gGate=V.some(q=>q.gate)?1:0;gPitch=V[newest].pitch;{const GATE=gGate,PITCH=gPitch,VEL=gVel,LUCK=gLuck;let STRIKE=gHit;gHit=0;${pull(S.g, A.g, 'GS', 'GA')}
 for(let i=0;i<m;i++){

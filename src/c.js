@@ -30,7 +30,7 @@ enum { ${params.map((p, i) => `${U}_${p[0].replace(/\W/g, '_').toUpperCase()}=${
 #define ${U}_KNOBS ${params.length}
 typedef struct { int on, key, next; double gate, to, pitch, vel, hit, luck, fade, quiet, nk, np, nv; int32_t age; } ${N}_voice;
 typedef struct {
-  double sr, P[${Math.max(1, params.length)}], T[${Math.max(1, params.length)}], X[${Math.max(1, cross.length) * CH}], B[${Math.max(1, back.length) * CH}];
+  double sr, P[${Math.max(1, params.length)}], T[${Math.max(1, params.length)}], X[${Math.max(1, cross.length) * CH}], B[${Math.max(1, back.length) * CH}], XH[${Math.max(1, cross.length)}];
   double vs[${voices}][${Math.max(1, S.v.length)}], gs[${Math.max(1, S.g.length)}], press, hx, hy, hs, hd, ghit, gvel, gluck, dl, dr, lim;
   int newest, broke, exo, bad; int32_t clock, luck; const float *el, *er; ${N}_voice V[${voices}];
 ${A.v.map(a => `  ${N}_mem ${a[0]}[${voices}][${a[1]}];\n`).join('')}${A.g.map(a => `  ${N}_mem ${a[0]}[${a[1]}];\n`).join('')}${D.map(d => d[1] > 4096 ? `  const ${N}_mem *${d[0]};\n` : `  ${N}_mem ${d[0]}[${d[1]}];\n`).join('')}} ${N};
@@ -85,12 +85,12 @@ void ${N}_input(${N} *s,const float*l,const float*r){s->el=l;s->er=r;}
 static void ${N}_voice_run(${N} *s,int v,int n){${N}_voice*q=&s->V[v];int i,k;double f=q->fade,pk=0.0;const double df=q->next?-1.0/64.0:0.0;double STRIKE=q->hit;const double GATE=q->gate,PITCH=q->pitch,VEL=q->vel,LUCK=q->luck;double*const st=s->vs[v];${hand}(void)GATE;(void)PITCH;(void)VEL;(void)LUCK;q->hit=0.0;
 ${pull('v', 'st')}
 for(i=0;i<n;i++){
-${ext(body.v)}f=max(0.0,f+df);${cross.map((c, k) => `{const double y=${c[1]};${c[0].d.ctl ? '' : 'const double a=y<0.0?-y:y;if(a>pk)pk=a;'}X[${k * CH}+i]+=y*f;}`).join('')}STRIKE=0.0;}
+${ext(body.v)}f=max(0.0,f+df);${cross.map((c, k) => c[2] ? `if(v==s->newest)X[${k * CH}+i]=s->XH[${k}]=${c[1]};` : `{const double y=${c[1]};${c[0].d.ctl ? '' : 'const double a=y<0.0?-y:y;if(a>pk)pk=a;'}X[${k * CH}+i]+=y*f;}`).join('')}STRIKE=0.0;}
 ${push('v', 'st')}q->fade=f;(void)k;
 if(!(pk-pk==0.0)${S.v.length ? `||!((${S.v.map(s => s[0]).join('+')})*0.0==0.0)` : ''}){${N}_vclear(s,v);s->broke++;q->on=0;for(k=0;k<${Math.max(1, cross.length) * CH};k++)if(!(X[k]-X[k]==0.0))X[k]=0.0;return;}
 q->quiet=pk<0.00002&&q->gate<0.5?q->quiet+n:0.0;if(q->quiet>s->sr*0.25)q->on=0;}
 void ${N}_run(${N} *s,float*L,float*R,int total){int at,i,k,v;const double DCK=1.0-exp(-6.2832*5.0/s->sr),LK=1.0-exp(-1.0/(0.12*s->sr));
-for(at=0;at<total;at+=${CH}){const int n=total-at<${CH}?total-at:${CH};memset(s->X,0,sizeof s->X);s->exo=at;for(k=0;k<${params.length};k++){const double d=s->T[k]-s->P[k];if(d!=0.0)s->P[k]=fabs(d)<1e-9*(1.0+fabs(s->T[k]))?s->T[k]:s->P[k]+d*0.3;}
+for(at=0;at<total;at+=${CH}){const int n=total-at<${CH}?total-at:${CH};memset(s->X,0,sizeof s->X);${cross.map((c, k) => c[2] ? `for(k=0;k<${CH};k++)s->X[${k * CH}+k]=s->XH[${k}];` : '').join('')}s->exo=at;for(k=0;k<${params.length};k++){const double d=s->T[k]-s->P[k];if(d!=0.0)s->P[k]=fabs(d)<1e-9*(1.0+fabs(s->T[k]))?s->T[k]:s->P[k]+d*0.3;}
 for(v=0;v<${voices};v++){${N}_voice*q=&s->V[v];if(!q->on)continue;if(q->next&&q->fade<=0.0)${N}_start(s,v,1,(int)q->nk,q->nv,q->np);if(q->pitch!=q->to){q->pitch+=(q->to-q->pitch)*${+patch.glide > 0 ? `(1.0-exp(-n/(${f(patch.glide)}*s->sr*0.3)))` : '1.0'};if(fabs(q->to-q->pitch)<1e-5)q->pitch=q->to;}${N}_voice_run(s,v,n);}
 {double g=0.0;for(v=0;v<${voices};v++)if(s->V[v].gate>0.5)g=1.0;{const double GATE=g,PITCH=s->V[s->newest].pitch,VEL=s->gvel,LUCK=s->gluck;double STRIKE=s->ghit;double*const st=s->gs;${hand}(void)GATE;(void)PITCH;(void)VEL;(void)LUCK;s->ghit=0.0;
 ${pull('g', 'st')}

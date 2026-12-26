@@ -1,4 +1,5 @@
 // Every part of Marrow, each a short recipe in the language that lang.js explains.
+import { INK, SYRUP } from './ink.js';
 // in: port: [value, unit, low, high, label]   units: sig (sound or movement), amt 0..1, bi -1..1, n number, oct octaves, hz, s seconds, x times, hzl Hz that can be minus, db
 // ctl: a movement, not a sound   pass: as fast or slow as what comes in   once: runs once for all the notes   track: follows the note when it is added
 const def = (o => (k, d) => { o[k] = d; d.set = d.set || {}; return d; }), K = {}, add = def(K); export const KIT = K;
@@ -49,6 +50,9 @@ add('track', { label: 'Pitch of', group: 'Movement', ctl: 1, about: 'The pitch o
 add('slew', { label: 'Slew', group: 'Movement', pass: 1, about: 'Cannot move faster than you let it.', in: { in: [0, 'sig', -1, 1, 'In'], rise: [0.05, 's', 0.0001, 10, 'Rise'], fall: [0.05, 's', 0.0001, 10, 'Fall'] }, out: ['out'], st: { a: 0, b: 0 }, coef: '@a=1-exp(-ISR*3/$rise);@b=1-exp(-ISR*3/$fall);', run: '%out+=($in-%out)*($in>%out?@a:@b);' });
 add('lorenz', { label: 'Weather', group: 'Movement', about: 'Three movements that pull at each other and never settle. Fast, it is a noise with a pitch.', in: { hz: [1.5, 'hz', 0.01, 2000, 'Speed'], heat: [0.5, 'amt', 0, 1, 'Heat'], push: [0, 'sig', -1, 1, 'Push'] }, out: ['x', 'y', 'z'], st: { a: 0.6, b: 0.1, c: 20 }, run: 'let d=min($hz*ISR*1.5,0.012),h=20+$heat*30;@a+=d*(10*(@b-@a)+$push*200);@b+=d*(@a*(h-@c)-@b);@c+=d*(@a*@b-2.6667*@c);if(!(abs(@a)<200)){@a=0.6;@b=0.1;@c=20;}%x=@a*0.05;%y=@b*0.04;%z=@c*0.04-1;' });
 add('rungler', { label: 'Rungler', group: 'Movement', about: 'Eight switches in a row that pass a bit along: patterns that nearly repeat.', in: { clock: [0, 'sig', -1, 1, 'Clock'], data: [0, 'sig', -1, 1, 'Data'], loop: [0.5, 'amt', 0, 1, 'Loop'] }, out: ['out', 'bit'], arr: { s: 8 }, st: { z: 0 }, run: `if($clock>0&&@z<=0){let l=@s[7];for(var k=7;k>0;k--)@s[k]=@s[k-1];${ROLL}let d=$data>0?1:0;let x=${U}*0.5+0.5<$loop?l:abs(d-l);@s[0]=x;%out=(@s[7]*4+@s[6]*2+@s[4])/3.5-1;%bit=l*2-1;}@z=$clock;` });
+
+add('ink', INK);
+add('syrup', SYRUP);
 
 // ---- sources
 const TRACK = [261.6255653, 'hz', 1, 20000, 'Pitch'];

@@ -94,6 +94,17 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `clock` Clock, `data` Data, `loop` Loop
 - out: `out`, `bit`
 
+**Ink** `ink`. Dots of ink on paper, and a sweep that passes over them. Every dot it crosses is a tiny blow, so a thick clot is a roll and bare paper is silence. The dots are alive: they hold on to each other, drift, and pull apart in strings that thin and break. One paper is shared by all the notes, and goes on living between them.
+
+- in: `hz` Sweep speed, `shape` Sweep shape, `turns` Spiral turns, `drag` Drag the sweep, `thick` Viscosity, `life` Restless, `pull` Pull, `home` Remembers, `len` Each lasts, `unlike` Unlike, `again` As first drawn
+- out: `out`, `dot`, `dense`, `tension`, `snap`, `x`, `y`
+- choices: `go` (always, while a key is held, from each strike)
+
+**Syrup** `syrup`. Makes any movement thick. Thin, it runs after what goes in. Thick, it hangs back and stretches like honey, then lets go all at once and swings into place. Tension climbs as it stretches, Snap is the moment it breaks. Any cable can be made thick this way: right click it.
+
+- in: `in` In, `thick` Viscosity, `reach` Stretches to, `back` Lets go in, `swing` Swings
+- out: `out`, `tension`, `snap`
+
 **Six friends** `friends`. After Just Friends: six slopes with one set of controls. Together moves their speeds apart, from all one speed to a harmonic row or its mirror. They are envelopes, movements or six tones.
 
 - in: `hz` Speed, `spread` Together, apart, `ramp` Ramp, `curve` Curve, `fm` FM, `t1` Start 1, `t2` Start 2, `t3` Start 3, `t4` Start 4, `t5` Start 5, `t6` Start 6

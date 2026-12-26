@@ -6,6 +6,8 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Every cable has an amount**, and other cables can move that amount, as deep as you like. Loops are allowed.
 - **Lines** are movements drawn with points. Each single tone of a body can have its own.
 - **Functions** are drawn shapes that go round, from minutes long to a musical pitch, with rise, fall and curve knobs that can themselves be moved.
+- **Ink** is a movement made of dots on paper. A sweep crosses them, in a circle, a pendulum or a spiral, and each dot is a tiny blow. The dots are alive: they clump, stretch into strings and break, so the pattern rewrites itself. Tension and snap can move other things.
+- **Any cable can be thick**, from oil to tar: what moves in it hangs back, stretches, and lets go.
 - **Byte steps, queues, pins and a graph** make sequences out of switches and cords.
 - **Cells** are parts made of parts. `three sisters` and `cold survey` are cells: go in and see how they are made.
 - **Every part opens** into its recipe, a few lines that can be changed while it sounds.
@@ -35,7 +37,7 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 
 `src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app.
 
-`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, and `node tools/phone.mjs` for a phone. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip.
+`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, and `node tools/phone.mjs` for a phone. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip.
 
 ## What the parts come from
 
