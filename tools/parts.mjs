@@ -1,0 +1,4 @@
+// Writes docs/PARTS.md from the kit: node tools/parts.mjs
+import fs from 'node:fs'; import { KIT, GROUPS } from '../src/kit.js'; const o = ['# Parts', '', 'Written by `node tools/parts.mjs`. The word in code is what a patch file calls it.', '']; let n = 0;
+for (const g of GROUPS) { o.push('## ' + g, ''); for (const [k, d] of Object.entries(KIT)) if (d.group === g) { n++; o.push(`**${d.label}** \`${k}\`. ${d.about || ''}`, ''); const i = Object.entries(d.in || {}).map(([p, q]) => `\`${p}\` ${q[4] || p}`).join(', '); if (i) o.push('- in: ' + i); if (d.out?.length) o.push('- out: ' + d.out.map(x => `\`${x}\``).join(', ')); const s = Object.entries(d.set || {}).map(([p, q]) => `\`${p}\` ${q[1]?.join ? '(' + q[1].join(', ') + ')' : '(a number)'}`).join('; '); if (s) o.push('- choices: ' + s); o.push(''); } }
+fs.writeFileSync(new URL('../docs/PARTS.md', import.meta.url), o.join('\n')); console.log(n, 'parts');
