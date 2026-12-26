@@ -19,6 +19,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `level` Level
 - out: `l`, `r`
 
+**Button** `push`. Press it on its face. Join it to anything that is struck, started, opened or restarted. It works with no key down.
+
+- in: `down` Down
+- out: `out`, `tick`
+- choices: `how` (down while pressed, stays down until pressed again)
+
 **Knob** `knob`. One number to send to many places.
 
 - in: `value` Value
@@ -61,7 +67,7 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 **Clock** `clock`. Even beats, or uneven ones.
 
-- in: `hz` Speed, `swing` Swing, `chance` Chance, `width` Width
+- in: `hz` Speed, `swing` Swing, `chance` Chance, `width` Width, `reset` Restart
 - out: `out`, `half`, `quarter`
 
 **Dice** `dice`. A new random number at each start. Keep makes it repeat the last eight.
@@ -119,7 +125,7 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 **Phrase** `phrase`. After Ravel’s Chance: makes up a phrase as it goes and remembers it as well as you let it. Memory at 1 is a loop, at 0 it is never the same. Send it to Scale steps to put it in a key.
 
-- in: `clock` Clock, `hz` Speed, `count` How long, `dens` How many sound, `range` Range, `drift` Leaps, `memory` Memory, `base` Middle, `width` Width, `seed` Seed
+- in: `clock` Clock, `hz` Speed, `count` How long, `dens` How many sound, `range` Range, `drift` Leaps, `memory` Memory, `base` Middle, `width` Width, `seed` Seed, `reset` Restart
 - out: `out`, `gate`, `tick`, `hard`
 
 **Spring** `spring`. After Silt’s mass: a weight on a spring follows what comes in, late, past it and back. Heat makes it tremble. Fast enough, it is a string of one tone.

@@ -69,8 +69,12 @@ function toC(s) {
   return out;
 }
 
+// a clock, a pattern or a button that goes by itself: one for all the notes, deaf to the keys. While a patch has one, a note is always standing by for it to play
+function alone(n) { const k = KIT[n.kind === 'own' ? n.from : n.kind] || {}; if (!(k.always || n.runs && k.runs)) return; const f = s => s && s.replace(/\bSTRIKE\b/g, '0').replace(/\bGATE\b/g, '1'); n.free = 1; n.once = 1; n.d = { ...n.d, bus: 1, run: f(n.d.run) }; for (const q of ['coef', 'init']) if (n.d[q]) n.d[q] = f(n.d[q]); if (n.kind === 'func') n.set = { ...n.set, start: 1 }; }
+// outs that are a blow or a gate, not a height: a note that is on its way out hears no more of them
+export const blow = (n, o) => ['clock', 'moons', 'push'].includes(n.kind) || n.kind === 'beat' && o !== 'step' || /^(gate|tick|end|over)\d?$/.test(o);
 export function plan(patch) {
-  const { nodes, cables } = flatten(patch), by = new Map(); nodes.forEach((n, i) => { if (by.has(n.id)) throw new Error(`Two parts are both called "${n.id}".`); n.d = defOf(n); n.i = i; by.set(n.id, n); });
+  const { nodes, cables } = flatten(patch), by = new Map(); nodes.forEach((n, i) => { if (by.has(n.id)) throw new Error(`Two parts are both called "${n.id}".`); n.d = defOf(n); n.i = i; by.set(n.id, n); }); nodes.forEach(alone);
   const cab = new Map(cables.map(c => [c.id, c])), into = new Map(), onto = new Map(); for (const c of cables) { const f = by.get(c.from[0]); if (!f) throw new Error(`A cable comes from "${c.from[0]}", which is not there.`); if (!f.d.out.includes(c.from[1])) throw new Error(`"${f.name || f.d.label}" has no out called "${c.from[1]}".`);
     if (c.to[0] === 'cable') { (onto.get(c.to[1]) || onto.set(c.to[1], []).get(c.to[1])).push(c); continue; } const t = by.get(c.to[0]); if (!t) throw new Error(`A cable goes to "${c.to[0]}", which is not there.`); if (!t.d.in[c.to[1]]) throw new Error(`"${t.name || t.d.label}" has no port called "${c.to[1]}".`); const k = c.to.join('.'); (into.get(k) || into.set(k, []).get(k)).push(c); }
   // the cables that reach a part, straight or by way of another cable
@@ -93,8 +97,8 @@ export function compile(patch, lang = 'js') {
   // numbers a hand can turn: settings and cable amounts
   const params = [], pid = new Map(), par = (key, v) => { if (!pid.has(key)) { pid.set(key, params.length); params.push([key, Number.isFinite(+v) ? +v : 0]); } return `P[${pid.get(key)}]`; };
   const num = v => { const s = String(v); return C && !/[.e]/.test(s) ? s + '.0' : s; };
-  const cross = [], xid = new Map(), back = [], bid = new Map();
-  const src = (c, here, held) => { const f = by.get(c.from[0]), v = `${f.id}o_${c.from[1]}`; if (once.has(f.id) === here) return v; const k = held ? v + '!' : v; if (here) { if (!xid.has(k)) { xid.set(k, cross.length); cross.push([f, v, held]); } return `X[${xid.get(k)}*${CH}+i]`; } if (!bid.has(k)) { bid.set(k, back.length); back.push(v); } return `B[${bid.get(k)}*${CH}+i]`; };
+  const cross = [], xid = new Map(), back = [], gates = [], bid = new Map();
+  const src = (c, here, held) => { const f = by.get(c.from[0]), v = `${f.id}o_${c.from[1]}`; if (once.has(f.id) === here) return v; const k = held ? v + '!' : v; if (here) { if (!xid.has(k)) { xid.set(k, cross.length); cross.push([f, v, held]); } return `X[${xid.get(k)}*${CH}+i]`; } if (!bid.has(k)) { bid.set(k, back.length); back.push(v); gates.push(blow(f, c.from[1])); } return `BV[${bid.get(k)}*${CH}+i]`; };
   const amount = (c, here, seen, held) => { let a = par('cable.' + c.id, c.amt); for (const q of onto.get(c.id) || []) if (!seen.has(q.id)) a += '+' + one(q, here, new Set([...seen, q.id]), held); return a; }, one = (c, here, seen = new Set([c.id]), held = 0) => { const a = amount(c, here, seen, held); return `${fix(CURVES[c.curve](src(c, here, held)))}*(${a})`; }, fix = s => C ? toC(s) : s;
   const S = { v: [], g: [] }, A = { v: [], g: [] }, D = [], body = { v: '', g: '' }, inits = { v: '', g: '' }, tap = { v: [], g: [] }, show = {};
   for (const n of order) {
@@ -106,7 +110,7 @@ export function compile(patch, lang = 'js') {
     let ins = ''; const all = (d.coef || '') + d.run; for (const p in d.in) { if (!new RegExp('\\$' + p + '\\b').test(all)) continue; const cs = into.get(n.id + '.' + p) || [], u = UNITS[d.in[p][1]] || UNITS.n, key = n.src && p === 'in' ? n.src.join('.') : n.id + '.' + p, b = par(key, n.in && n.in[p] !== undefined ? n.in[p] : d.in[p][0]); const sum = cs.map(c => one(c, g, undefined, g && (d.bus || n.up) ? 1 : 0)).join('+'); ins += `${C ? 'double' : 'const'} ${n.id}i_${p}=${!cs.length ? b : u.exp ? `${b}*exp2(${sum})` : `${b}+${sum}`};`; }
     body[w] += `{/* ${(n.name || d.label || n.kind).replace(/[^\w ]/g, '')} */${ins}${d.coef ? (n.fast ? '{' : `if((i&15)${C ? '==' : '==='}0){`) + t(d.coef) + '}' : ''}${t(d.run)}}\n`; if (d.init) inits[w] += `{${t(d.init)}}\n`; tap[w].push(`${n.id}o_${d.out[0] || 'none'}`);
   }
-  return { L, params, pid, cross, back, S, A, D, body, inits, tap, show, voices, out: order.filter(n => n.kind === 'out') };
+  return { run: L.nodes.some(n => n.free) ? 1 : 0, gates, L, params, pid, cross, back, S, A, D, body, inits, tap, show, voices, out: order.filter(n => n.kind === 'out') };
 }
 
 // ---- JavaScript ------------------------------------------------------------------------------------------------------------------------------
@@ -115,38 +119,40 @@ const sat=x=>x>3?1:x<-3?-1:x*(27+x*x)/(27+9*x*x),sn=p=>{let x=p-floor(p);x=x>0.7
 const pull = (S, A, st, ar) => `${S.length ? 'let ' + S.map((s, i) => `${s[0]}=${st}[${i}]`).join(',') + ';' : ''}${A.length ? 'const ' + A.map((a, i) => `${a[0]}=${ar}[${i}]`).join(',') + ';' : ''}`, push = (S, st) => S.map((s, i) => `${st}[${i}]=${s[0]};`).join('');
 const seedOf = (name, salt) => { let h = 2166136261 ^ salt; for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 13)) | 1; };
 export function toJS(patch) {
-  const Q = compile(patch, 'js'), { S, A, D, body, inits, cross, back, params, voices, out } = Q, heldK = cross.map((c, k) => c[2] ? k : -1).filter(k => k >= 0), seeds = (w, v) => S[w].map(s => s[1] === 'seed' ? seedOf(s[0], v) : s[1]);
+  const Q = compile(patch, 'js'), { S, A, D, body, inits, cross, back, gates, params, voices, out } = Q, RUN = Q.run, heldK = cross.map((c, k) => c[2] ? k : -1).filter(k => k >= 0), seeds = (w, v) => S[w].map(s => s[1] === 'seed' ? seedOf(s[0], v) : s[1]);
   const code = `'use strict';${HELP}
 const NV=${voices},CH=${CH},P=Float64Array.from(${JSON.stringify(params.map(p => p[1]))}),T=Float64Array.from(P),X=new Float64Array(${Math.max(1, cross.length)}*CH),B=new Float64Array(${Math.max(1, back.length)}*CH),XH=new Float64Array(${Math.max(1, cross.length)});
 ${D.map(d => `let ${d[0]}=Float64Array.from(${JSON.stringify(d[2])});`).join('\n')}
 const S0=[${Array.from({ length: voices }, (_, v) => JSON.stringify(seeds('v', v + 1))).join(',')}],G0=${JSON.stringify(seeds('g', 99))};
 const VS=S0.map(s=>Float64Array.from(s)),GS=Float64Array.from(G0),VA=S0.map(()=>[${A.v.map(a => `new Float64Array(${a[1]})`).join(',')}]),GA=[${A.g.map(a => `new Float64Array(${a[1]})`).join(',')}];
-const V=S0.map((_,i)=>({i,on:0,gate:0,key:-1,to:0,pitch:0,vel:0,hit:0,luck:0,age:0,quiet:0,fade:1,next:null}));
-let PRESS=0,HX=0.5,HY=0.5,HS=0,HD=0,gHit=0,gVel=0,gGate=0,gPitch=0,gLuck=0,clock=0,newest=0,luckR=12345,broke=0,dl=0,dr=0,lx=0,ly=0,lim=1,EL=null,ER=null;
+const V=S0.map((_,i)=>({i,on:0,gate:0,key:-1,to:0,pitch:0,vel:0,hit:0,luck:0,age:0,quiet:0,fade:1,next:null,bye:0}));${RUN ? `
+const HB=S0.map(()=>new Float64Array(B.length));function bye(q){q.bye=1;const h=HB[q.i];${back.map((_, k) => gates[k] ? `h.fill(0,${k * CH},${k * CH + CH});` : `h.fill(B[${k * CH + CH - 1}],${k * CH},${k * CH + CH});`).join('')}}
+function stand(){const h=gHit,l=gVel,q=V[newest];start(q,{key:-1,vel:0.8,pitch:q.pitch,fresh:1});q.gate=0;q.hit=0;gHit=h;gVel=l;}` : ''}
+let PRESS=0,HX=0.5,HY=0.5,HS=0,HD=0,gHit=0,gVel=0,gGate=0,gPitch=0,gLuck=0,clock=0,newest=0,luckR=12345,broke=0,dl=0,dr=0,lx=0,ly=0,lim=1,stop=0,EL=null,ER=null;
 const TAPV=new Float32Array(${Math.max(1, Q.tap.v.length)}*256),TAPG=new Float32Array(${Math.max(1, Q.tap.g.length)}*256);let tv=999,tg=999;
 function vclear(v){VS[v].set(S0[v]);for(const a of VA[v])a.fill(0);${inits.v ? `${pull(S.v, A.v, 'VS[v]', 'VA[v]')}${inits.v}${push(S.v, 'VS[v]')}` : ''}}
 function gclear(){GS.set(G0);for(const a of GA)a.fill(0);${inits.g ? `${pull(S.g, A.g, 'GS', 'GA')}${inits.g}${push(S.g, 'GS')}` : ''}}
 for(let v=0;v<NV;v++)vclear(v);gclear();
 function voice(q,n){const v=q.i,VSv=VS[v],VAv=VA[v],GATE=q.gate,PITCH=q.pitch,VEL=q.vel,LUCK=q.luck;let STRIKE=q.hit,pk=0;q.hit=0;${pull(S.v, A.v, 'VSv', 'VAv')}
-const tap=v===newest;let f=q.fade;const df=q.next?-1/64:0;
+const tap=v===newest,BV=${RUN ? 'q.bye?HB[v]:B' : 'B'};let f=q.fade;const df=q.next?-1/64:q.bye?-1/(SR*${RUN ? 6 : .3}):0;
 for(let i=0;i<n;i++){
 ${body.v}
 f=max(0,f+df);${cross.map((c, k) => c[2] ? `if(tap)X[${k * CH}+i]=XH[${k}]=${c[1]};` : `{const y=${c[1]};${c[0].d.ctl ? '' : 'const a=y<0?-y:y;if(a>pk)pk=a;'}X[${k * CH}+i]+=y*f;}`).join('')}
 if(tap&&tv<256){${Q.tap.v.map((s, k) => `TAPV[${k * 256}+tv]=${s};`).join('')}tv++;}STRIKE=0;}
 ${push(S.v, 'VSv')}q.fade=f;
 if(!(pk-pk===0)${S.v.length ? `||!((${S.v.map(s => s[0]).join('+')})*0===0)` : ''}){vclear(v);broke++;q.on=0;for(let k=0;k<X.length;k++)if(!(X[k]-X[k]===0))X[k]=0;return;}
-q.quiet=pk<0.00002&&!q.gate?q.quiet+n:0;if(q.quiet>SR*0.25)q.on=0;}
-function start(q,e){if(e.fresh){vclear(q.i);q.pitch=e.pitch;}q.fade=1;q.next=null;q.on=1;q.gate=1;q.key=e.key;q.to=e.pitch;q.vel=e.vel;q.hit=e.vel;q.age=clock;q.quiet=0;luckR=LCG(luckR);q.luck=(luckR/2147483648+1)/2;${S.v.some(s=>s[1]==='seed')?`if(e.fresh)for(const k of [${S.v.map((s,i)=>s[1]==='seed'?i:-1).filter(i=>i>=0).join(',')}])VS[q.i][k]=LCG((VS[q.i][k]+luckR)|0);`:''}gHit=gVel=e.vel;gPitch=e.pitch;gLuck=q.luck;newest=q.i;}
+q.quiet=pk<0.00002&&!q.gate?q.quiet+n:0;if(q.quiet>SR*0.25${RUN ? '&&v!==newest' : ''}||q.bye&&!q.next&&f<=0)q.on=0;}
+function start(q,e){q.bye=0;if(e.fresh){vclear(q.i);q.pitch=e.pitch;}q.fade=1;q.next=null;q.on=1;q.gate=1;q.key=e.key;q.to=e.pitch;q.vel=e.vel;q.hit=e.vel;q.age=clock;q.quiet=0;luckR=LCG(luckR);q.luck=(luckR/2147483648+1)/2;${S.v.some(s=>s[1]==='seed')?`if(e.fresh)for(const k of [${S.v.map((s,i)=>s[1]==='seed'?i:-1).filter(i=>i>=0).join(',')}])VS[q.i][k]=LCG((VS[q.i][k]+luckR)|0);`:''}gHit=gVel=e.vel;gPitch=e.pitch;gLuck=q.luck;newest=q.i;${RUN ? 'for(const z of V)if(z!==q&&z.on&&!z.gate&&!z.bye)bye(z);' : ''}}
 return {
-on(key,vel,pitch){const e={key,vel:vel<0.001?0.001:vel>1?1:vel,pitch:pitch===undefined?(key-60)/12:pitch,fresh:1};clock++;let q=MONO?V[0]:V.find(q=>q.on&&q.key===key)||V.find(q=>!q.on);if(!q){q=V[0];for(const z of V)if((z.gate-q.gate||z.age-q.age)<0)q=z;}
+on(key,vel,pitch){const e={key,vel:vel<0.001?0.001:vel>1?1:vel,pitch:pitch===undefined?(key-60)/12:pitch,fresh:1};stop=0;clock++;let q=MONO?V[0]:V.find(q=>q.on&&q.key===key)||V.find(q=>!q.on);if(!q){q=V[0];for(const z of V)if((z.gate-q.gate||z.age-q.age)<0)q=z;}
 if(MONO&&q.on){e.fresh=0;start(q,e);if(GLIDE<=0)q.pitch=q.to;}else if(q.on)q.next=e;else start(q,e);},
-off(key){for(const q of V){if(q.key===key){if(q.next)q.next=null,q.fade=1;q.gate=0;}}},
-quiet(){for(const q of V){q.gate=0;q.on=0;q.next=null;vclear(q.i);}gclear();},
+off(key){for(const q of V){if(q.key===key){if(q.next)q.next=null,q.fade=1;q.gate=0;}}${RUN ? 'if(!MONO){const h=V.find(z=>z.on&&z.gate);if(h&&!V[newest].gate)newest=h.i;for(const z of V)if(z.on&&!z.gate&&!z.bye&&z.i!==newest)bye(z);}' : ''}},
+go(yes){if(yes)stop=0;else this.quiet();},quiet(){stop=1;for(const q of V){q.gate=0;q.on=0;q.next=null;vclear(q.i);}gclear();},
 hand(x,y,s,d){HX=x;HY=y;HS=s;HD=d;},press(x){PRESS=x;},
 set(k,v,now){if(+v-+v===0){T[k]=+v;if(now)P[k]=+v;}},
 data(k,a){switch(k){${D.map((d, k) => `case ${k}:${d[1] > 4096 ? `${d[0]}=Float64Array.from(a);` : `for(let i=0;i<${d[0]}.length;i++)${d[0]}[i]=+a[i]||0;`}break;`).join('')}}},
 ext(l,r){EL=l;ER=r;},
-run(L,R,n,o=0){for(let at=0;at<n;at+=CH){const m=min(CH,n-at);X.fill(0);${heldK.map(k => `X.fill(XH[${k}],${k * CH},${k * CH + CH});`).join('')}for(let k=0;k<P.length;k++){const d=T[k]-P[k];if(d!==0)P[k]=abs(d)<1e-9*(1+abs(T[k]))?T[k]:P[k]+d*0.3;}
+run(L,R,n,o=0){${RUN ? 'if(!stop&&!V.some(q=>q.on&&!q.bye))stand();' : ''}for(let at=0;at<n;at+=CH){const m=min(CH,n-at);X.fill(0);${heldK.map(k => `X.fill(XH[${k}],${k * CH},${k * CH + CH});`).join('')}for(let k=0;k<P.length;k++){const d=T[k]-P[k];if(d!==0)P[k]=abs(d)<1e-9*(1+abs(T[k]))?T[k]:P[k]+d*0.3;}
 EXO=at+o;for(const q of V)if(q.on){if(q.next&&q.fade<=0)start(q,q.next);if(q.pitch!==q.to){const g=GLIDE>0?1-exp(-m/(GLIDE*SR*0.3)):1;q.pitch+=(q.to-q.pitch)*g;if(abs(q.to-q.pitch)<1e-5)q.pitch=q.to;}voice(q,m);}
 gGate=V.some(q=>q.gate)?1:0;gPitch=V[newest].pitch;{const GATE=gGate,PITCH=gPitch,VEL=gVel,LUCK=gLuck;let STRIKE=gHit;gHit=0;${pull(S.g, A.g, 'GS', 'GA')}
 for(let i=0;i<m;i++){
@@ -156,14 +162,14 @@ dl+=(l-dl)*DCK;dr+=(r-dr)*DCK;l-=dl;r-=dr;const p=0.9/(max(abs(l),abs(r))+1e-9);
 ${back.map((v, k) => `B[${k * CH}+i]=${v};`).join('')}
 if(tg<256){${Q.tap.g.map((s, k) => `TAPG[${k * 256}+tg]=${s};`).join('')}tg++;}STRIKE=0;}
 ${push(S.g, 'GS')}if(bad${S.g.length ? `||!((${S.g.map(s => s[0]).join('+')})*0===0)` : ''}){gclear();broke++;bad=0;dl=dr=0;lim=1;B.fill(0);}}}},
-see(){const r={tv:tv>=256?TAPV:null,tg:tg>=256?TAPG:null,vs:VS[newest],gs:GS,live:V.reduce((s,q)=>s+q.on,0),on:V[newest].on,broke,lim};return r;},look(){tv=tg=0;},
+see(){const r={tv:tv>=256?TAPV:null,tg:tg>=256?TAPG:null,vs:VS[newest],gs:GS,live:V.reduce((s,q)=>s+q.on,0),on:V[newest].on,broke,lim,going:${RUN}&&!stop?1:0};return r;},look(){tv=tg=0;},
 arr(w,k){return w==='g'?GA[k]:VA[newest][k];},
-keep(){return{V:V.map(q=>({...q})),VS,GS,VA,GA,newest,clock,P,T};},
-take(o,map){for(let v=0;v<min(NV,o.V.length);v++){Object.assign(V[v],o.V[v],{i:v});for(const [a,b] of map.v)VS[v][b]=o.VS[v][a];for(const [a,b] of map.va)if(o.VA[v][a].length===VA[v][b].length)VA[v][b].set(o.VA[v][a]);}for(const [a,b] of map.g)GS[b]=o.GS[a];for(const [a,b] of map.ga)if(o.GA[a].length===GA[b].length)GA[b].set(o.GA[a]);newest=min(o.newest,NV-1);clock=o.clock;}
+keep(){return{V:V.map(q=>({...q})),VS,GS,VA,GA,newest,clock,P,T,run:${RUN},stop};},
+take(o,map){for(let v=0;v<min(NV,o.V.length);v++){Object.assign(V[v],o.V[v],{i:v});for(const [a,b] of map.v)VS[v][b]=o.VS[v][a];for(const [a,b] of map.va)if(o.VA[v][a].length===VA[v][b].length)VA[v][b].set(o.VA[v][a]);}for(const [a,b] of map.g)GS[b]=o.GS[a];for(const [a,b] of map.ga)if(o.GA[a].length===GA[b].length)GA[b].set(o.GA[a]);newest=min(o.newest,NV-1);clock=o.clock;stop=o.stop&&o.run?1:0;${back.map((v, k) => { const i = S.g.findIndex(s => s[0] === v); return i < 0 ? '' : `B.fill(GS[${i}],${k * CH},${k * CH + CH});`; }).join('')}${RUN ? '' : 'if(o.run)for(const q of V)if(q.on&&!q.gate)q.bye=1;'}}
 };`;
   const names = { v: S.v.map(s => s[0]), g: S.g.map(s => s[0]), va: A.v.map(a => a[0]), ga: A.g.map(a => a[0]) };
   const full = code.replace("'use strict';", `'use strict';const MONO=${patch.mono ? 1 : 0},GLIDE=${+patch.glide || 0},DCK=1-Math.exp(-6.2832*5/SR),LK=1-Math.exp(-1/(0.12*SR));let bad=0,EXO=0;`);
-  return { code: full, names, params: params.map(p => p[0]), data: D.map(d => d[3] + '.' + d[4]), taps: { v: Q.L.order.filter(n => !Q.L.once.has(n.id)).map(n => n.id), g: Q.L.order.filter(n => Q.L.once.has(n.id)).map(n => n.id) }, show: Q.show, late: [...Q.L.late], once: [...Q.L.once], order: Q.L.order.map(n => n.id), size: full.length };
+  return { code: full, names, params: params.map(p => p[0]), data: D.map(d => d[3] + '.' + d[4]), taps: { v: Q.L.order.filter(n => !Q.L.once.has(n.id)).map(n => n.id), g: Q.L.order.filter(n => Q.L.once.has(n.id)).map(n => n.id) }, show: Q.show, late: [...Q.L.late], once: [...Q.L.once], runs: RUN, order: Q.L.order.map(n => n.id), size: full.length };
 }
 export const make = (patch, sr = 48000) => { const j = toJS(patch), m = new Function('SR', j.code)(sr); m.info = j; m.put = (key, v, now) => { const k = j.params.indexOf(key); if (k < 0) return false; m.set(k, v, now); return true; }; return m; };
 export function carry(a, b) { const f = (x, y) => { const at = new Map(x.map((n, i) => [n, i])), o = []; y.forEach((n, i) => { if (at.has(n)) o.push([at.get(n), i]); }); return o; }; return { v: f(a.v, b.v), g: f(a.g, b.g), va: f(a.va, b.va), ga: f(a.ga, b.ga) }; }
