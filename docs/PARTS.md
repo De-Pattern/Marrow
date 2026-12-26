@@ -239,6 +239,38 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` Kick, `hz` Pitch, `ring` Ring, `drop` Drop, `diode` Diode, `lean` Lean, `drive` Drive
 - out: `out`, `coil`
 
+## Percussion
+
+**Beat** `beat`. Six rows of sixteen steps, each out a blow for something to be struck with. What makes it breathe is under it: swing holds back every second step, late is a hand that is never quite on time, spread lets some blows be quieter, ghosts add soft ones nobody wrote.
+
+- in: `clock` Clock, `tempo` Beats a minute, `count` How many, `swing` Swing, `late` Late, `spread` Loud and soft, `odds` Odds, `ghosts` Ghosts, `reset` Reset
+- out: `a`, `b`, `c`, `d`, `e`, `f`, `step`
+
+**Thump** `thump`. A low drum: a tone that falls fast and stays. From and Drop are the knock, Hold and Fall are the weight.
+
+- in: `strike` Strike, `hz` Lands on, `from` Falls from, `drop` Drop, `hold` Hold, `fall` Fall, `knock` Knock, `tone` Knock, tone, `drive` Drive, `skin` Skin, `unlike` Unlike
+- out: `out`, `env`
+
+**Found thing** `tick`. A small object, tapped: a spoon, a twig, a cup, a lid. Six short tones that are never tuned quite the same twice. Unlike is how much each tap differs.
+
+- in: `strike` Strike, `hz` Tone, `apart` Tones apart, `fall` Fall, `hard` Soft to hard, `grit` Grit, `lean` Low or high, `bend` Bend, `unlike` Unlike, `count` How many tones, `wide` Wide
+- out: `l`, `r`
+
+**Shaped hiss** `hiss`. Hats, brushes, shakers, paper, claps: noise in a shape. Crumbs breaks it into single grains. Repeats makes a clap of it.
+
+- in: `strike` Strike, `hz` Tone, `narrow` Narrow, `rise` Rise, `fall` Fall, `crumbs` Crumbs, `times` Repeats, `gap` Gap, `bend` Bend, `unlike` Unlike, `wide` Wide
+- out: `l`, `r`
+
+**Punch** `punch`. More or less of the blow, more or less of what follows it. It hears the shape of a sound, not how loud it is.
+
+- in: `in` In, `blow` The blow, `after` What follows, `speed` Speed, `gain` Level
+- out: `out`, `gain`
+
+**Duck** `duck`. One sound makes way for another: join the drum to Key and everything else to In.
+
+- in: `in` In, `other` In, right, `key` Key, `depth` How far, `touch` Touch, `hold` Hold, `back` Comes back
+- out: `l`, `r`, `way`
+
 ## Filters
 
 **Edge** `filter`. A filter built to be tuned at its edge: how steep, how the stages stand apart, how it bites, leans and growls just where it cuts.

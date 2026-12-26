@@ -1,0 +1,46 @@
+# The iPhone app, unsigned (its owner signs it as he installs it: docs/IPHONE.md), and the page tried in the browser engine iPhones use. A tag v<number> or a push to
+# the branch ios-try builds it. For a tag the file is put on that release. What the machines showed is pushed to the branch ios-shots.
+name: iphone
+on:
+  push:
+    branches: [ios-try]
+    tags: ['v*']
+permissions:
+  contents: write
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p build; bash ios/build.sh 2>&1 | tee build/ios-build.txt
+      - name: Start it on a simulated iPhone
+        id: sim
+        continue-on-error: true
+        run: bash ios/sim.sh
+      - name: The page in WebKit, as an iPhone
+        id: webkit
+        continue-on-error: true
+        run: |
+          npm install --no-save playwright > /dev/null; npx playwright install webkit > /dev/null; mkdir -p build/ios/shots
+          node tools/phone.mjs build/ios/shots webkit 2>&1 | tee build/ios/shots/webkit.txt
+      - name: What it showed
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p build/ios/shots; cp build/ios-build.txt build/ios/shots/build.txt 2>/dev/null || true; echo "simulator: ${{ steps.sim.outcome }}, webkit: ${{ steps.webkit.outcome }}" >> build/ios/shots/log.txt
+          for f in build/ios/shots/*.png; do [ -f "$f" ] && sips -Z 1400 "$f" > /dev/null || true; done
+          cd build/ios/shots; rm -rf .git; git init -q -b ios-shots; git add -A; git -c user.name=De-Pattern -c user.email=actions@users.noreply.github.com commit -q -m "What the simulated iPhone showed"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" ios-shots
+      - name: Onto the release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp build/ios/Marrow-*-ios-unsigned.ipa build/ios/Marrow-ios-unsigned.ipa
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then T="$GITHUB_REF_NAME"; for i in $(seq 1 30); do gh release view "$T" > /dev/null 2>&1 && break; sleep 20; done
+          else T=ios-try-build; gh release view "$T" > /dev/null 2>&1 || gh release create "$T" --prerelease --target "$GITHUB_SHA" --title "iPhone build, for trying" --notes "Unsigned. Not a numbered version."; fi
+          gh release upload "$T" build/ios/Marrow-ios-unsigned.ipa --clobber

@@ -1,6 +1,6 @@
 # marrow
 
-A place to build synthesizers from their smallest parts: by cable, by drawn line, by hand, and by code when you want it. It runs in a browser or as a Windows program. Nothing in it is sampled.
+A place to build synthesizers from their smallest parts: by cable, by drawn line, by hand, and by code when you want it. It runs in a browser, on a phone too, or as a program for Windows or iPhone. **[Open it here](https://de-pattern.github.io/Marrow/).** Nothing in it is sampled.
 
 - **Parts** are joined by cables. Sound and movement are the same thing, so anything can move anything, at any speed.
 - **Every cable has an amount**, and other cables can move that amount, as deep as you like. Loops are allowed.
@@ -9,11 +9,18 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Byte steps, queues, pins and a graph** make sequences out of switches and cords.
 - **Cells** are parts made of parts. `three sisters` and `cold survey` are cells: go in and see how they are made.
 - **Every part opens** into its recipe, a few lines that can be changed while it sounds.
+- **Faces**: a few knobs, faders, pads and lines laid out over a patch turn it into a voice for somebody to play. One knob can move many numbers. Presets go with it.
+- **Match** measures a sound of your own, says in words what it is, begins a voice from it and brings it nearer.
+- **Percussion**: a beat that is late on purpose, a low drum, found things and shaped hiss that never sound twice the same.
+- **Yours** keeps what you save, with the versions before it.
+- **A synthesizer on one page**: a voice as one file that plays in any browser.
 - **Export** gives a zip: the patch, one JavaScript module, one C file and a note on how to use them.
 
 ## Running it
 
 Windows: take `Marrow-win64.zip` from the releases, unpack all of it, run `Marrow.exe`. It is not signed, so Windows asks once.
+
+iPhone and iPad: open the page in Safari, or sideload `Marrow-ios-unsigned.ipa`: [docs/IPHONE.md](docs/IPHONE.md).
 
 From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http://localhost:4848. There is nothing to install or build.
 
@@ -22,12 +29,13 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 - [docs/PARTS.md](docs/PARTS.md): every part, its ins and outs.
 - [docs/RECIPES.md](docs/RECIPES.md): the small language parts are written in.
 - [docs/SHARING.md](docs/SHARING.md): giving a voice to another project or chat.
+- [docs/VOICE.md](docs/VOICE.md): what a voice file with a face holds.
 
 ## Files
 
-`src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window.
+`src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app.
 
-`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip.
+`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, and `node tools/phone.mjs` for a phone. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip.
 
 ## What the parts come from
 

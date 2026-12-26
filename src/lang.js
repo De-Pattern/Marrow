@@ -132,7 +132,7 @@ if(tap&&tv<256){${Q.tap.v.map((s, k) => `TAPV[${k * 256}+tv]=${s};`).join('')}tv
 ${push(S.v, 'VSv')}q.fade=f;
 if(!(pk-pk===0)${S.v.length ? `||!((${S.v.map(s => s[0]).join('+')})*0===0)` : ''}){vclear(v);broke++;q.on=0;for(let k=0;k<X.length;k++)if(!(X[k]-X[k]===0))X[k]=0;return;}
 q.quiet=pk<0.00002&&!q.gate?q.quiet+n:0;if(q.quiet>SR*0.25)q.on=0;}
-function start(q,e){if(e.fresh){vclear(q.i);q.pitch=e.pitch;}q.fade=1;q.next=null;q.on=1;q.gate=1;q.key=e.key;q.to=e.pitch;q.vel=e.vel;q.hit=e.vel;q.age=clock;q.quiet=0;luckR=LCG(luckR);q.luck=(luckR/2147483648+1)/2;gHit=gVel=e.vel;gPitch=e.pitch;gLuck=q.luck;newest=q.i;}
+function start(q,e){if(e.fresh){vclear(q.i);q.pitch=e.pitch;}q.fade=1;q.next=null;q.on=1;q.gate=1;q.key=e.key;q.to=e.pitch;q.vel=e.vel;q.hit=e.vel;q.age=clock;q.quiet=0;luckR=LCG(luckR);q.luck=(luckR/2147483648+1)/2;${S.v.some(s=>s[1]==='seed')?`if(e.fresh)for(const k of [${S.v.map((s,i)=>s[1]==='seed'?i:-1).filter(i=>i>=0).join(',')}])VS[q.i][k]=LCG((VS[q.i][k]+luckR)|0);`:''}gHit=gVel=e.vel;gPitch=e.pitch;gLuck=q.luck;newest=q.i;}
 return {
 on(key,vel,pitch){const e={key,vel:vel<0.001?0.001:vel>1?1:vel,pitch:pitch===undefined?(key-60)/12:pitch,fresh:1};clock++;let q=MONO?V[0]:V.find(q=>q.on&&q.key===key)||V.find(q=>!q.on);if(!q){q=V[0];for(const z of V)if((z.gate-q.gate||z.age-q.age)<0)q=z;}
 if(MONO&&q.on){e.fresh=0;start(q,e);if(GLIDE<=0)q.pitch=q.to;}else if(q.on)q.next=e;else start(q,e);},
