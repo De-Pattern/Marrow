@@ -132,6 +132,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `builds` Builds, `settles` Settles, `freeze` Freeze
 - out: `out`
 
+**Five pulses** `moons`. One clock, five pulses. Spread to the right: each runs slower than the one before. To the left: each gets its own broken rhythm, another at every notch. Width is how long they stay open.
+
+- in: `hz` Speed, `spread` Spread, `width` Width, `shuffle` Shuffle, `reset` Reset
+- out: `a`, `b`, `c`, `d`, `e`
+
 ## Sources
 
 **Oscillator** `osc`. A plain wave: sine, triangle, saw, pulse and all between. FM goes through zero.
@@ -191,6 +196,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `hz` Pitch, `at` Formant, `place` Place, `cycles` Waves in a grain, `shape` Block, bell, struck, `count` How many, `spread` Apart, `pull` Coupling, `mask` Mask, `scatter` Scatter, `pm` Phase, `wide` Wide
 - out: `l`, `r`, `together`
+
+**Sine and edge** `blend`. A round sine with a saw laid over it in step. Edge is how much saw: the note keeps its full weight and only gains brightness, which no filter does.
+
+- in: `hz` Pitch, `edge` Edge, `hollow` Hollow, `fm` FM, `pm` Phase
+- out: `out`, `phase`
 
 ## Touch
 
@@ -320,6 +330,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `hz` Where, `gain` Gain, `wide` Width
 - out: `out`
+
+**Straight gate** `ramp`. Opens and closes in a straight line, so repeated notes breathe where others click. Darken makes it lose brightness as it closes.
+
+- in: `in` In, `open` Open, `rise` Rise, `fall` Fall, `dark` Darken
+- out: `out`, `level`
 
 ## Spectrum
 

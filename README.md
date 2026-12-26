@@ -7,6 +7,7 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Lines** are movements drawn with points. Each single tone of a body can have its own.
 - **Functions** are drawn shapes that go round, from minutes long to a musical pitch, with rise, fall and curve knobs that can themselves be moved.
 - **Ink** is a movement made of dots on paper. A sweep crosses them, in a circle, a pendulum or a spiral, and each dot is a tiny blow. The dots are alive: they clump, stretch into strings and break, so the pattern rewrites itself. Tension and snap can move other things.
+- **After the Pluto**: three voices built from measurements of the demonstration video of Modern Sounds’ small synthesizer, with none of its sound or code inside: a sine with a saw laid over it, a wave that each pulse sweeps, and both together under five pulses from one clock. Not made by or connected with Modern Sounds.
 - **Any cable can be thick**, from oil to tar: what moves in it hangs back, stretches, and lets go.
 - **Byte steps, queues, pins and a graph** make sequences out of switches and cords.
 - **Cells** are parts made of parts. `three sisters` and `cold survey` are cells: go in and see how they are made.
