@@ -1,6 +1,6 @@
-// Marrow as a Windows program: release/Marrow-win64.zip. The first run fetches the window's runtime from its publisher. node tools/pack.mjs
+// Marrow as a Windows program: release/Marrow-win64.zip. The first run fetches the window's runtime from its publisher. node tools/pack.mjs [another folder, for when the program is open]
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), st = path.join(root, 'build', 'app'), out = path.join(root, 'release'), v = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), st = path.join(root, 'build', 'app'), out = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'release'), v = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 fs.rmSync(st, { recursive: true, force: true }); fs.mkdirSync(path.join(st, 'web'), { recursive: true }); fs.mkdirSync(out, { recursive: true });
 for (const f of ['main.cjs', 'icon.ico']) fs.copyFileSync(path.join(root, 'desktop', f), path.join(st, f)); fs.writeFileSync(path.join(st, 'package.json'), JSON.stringify({ ...JSON.parse(fs.readFileSync(path.join(root, 'desktop', 'package.json'), 'utf8')), version: v }));
 fs.copyFileSync(path.join(root, 'index.html'), path.join(st, 'web', 'index.html')); for (const f of ['manifest.webmanifest', 'icon-180.png', 'icon-512.png']) fs.copyFileSync(path.join(root, f), path.join(st, 'web', f)); for (const d of ['app', 'src', 'patches']) fs.cpSync(path.join(root, d), path.join(st, 'web', d), { recursive: true });
