@@ -165,6 +165,225 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `x`, `y`, `tick`
 - choices: `how` (logistic, henon, kicked spinner, gingerbread)
 
+## Slopes and folds
+
+**Slope** `slope`. After the Serge slope generator, one half of it. A climb and a drop that can be nearly anything: an envelope, a follower, a slur, a movement, a tone, a delay for a tick. While it is on its way a new trigger is not heard, so a fast clock comes out divided.
+
+- in: `in` In, `trig` Trigger, `rise` Rise, `fall` Fall, `both` Both faster, `bend` Bend
+- out: `out`, `under`, `climbs`, `end`
+- choices: `go` (once, go round, wait at the top while held)
+
+**Smooth and stepped** `smooth`. After the Serge smooth and stepped generator: one half slides, the other takes a value and keeps it. With nothing joined, the smooth half swings by itself and the stepped half samples it at every turn. Coupler says which of them is higher.
+
+- in: `in` Smooth in, `rate` Smooth, time, `hold` Hold, `step` Stepped in, `take` Take, `slide` Stepped, time
+- out: `smooth`, `stepped`, `coupler`, `hot`, `turn`
+- choices: `a` (slides after what comes in, swings by itself); `b` (keeps what it takes, climbs by what it takes)
+
+**Folds** `multiply`. After the Serge wave multipliers, its three sections in one. Square up leans a sound toward a square. Odd folds turn it back on itself up to eleven times, which adds odd overtones. Even folds stand its lower half up, three times over.
+
+- in: `in` In, `fold` How far, `second` Second in, `soft` Soft corners
+- out: `out`, `square`
+- choices: `how` (square up, odd folds, even folds)
+
+**Three bends** `bends`. After the Serge triple waveshaper. Each one lets a sound climb, then lets it fall back the harder it is pushed, so a saw comes out nearly a sine, and further on something else. They follow each other unless you join something to the second or third.
+
+- in: `in` In, `one` First, `two` Second, `three` Third, `lean` Lean, `in2` Second in, `in3` Third in
+- out: `out`, `first`, `second`
+
+**Timbral oscillator** `timbral`. After the Serge new timbral oscillator. One wave that turns from sine through triangle and saw to pulse, with each plain wave beside it, a slur on its pitch, and FM that goes through zero.
+
+- in: `hz` Pitch, `wave` Wave, `slur` Slur, `fm` FM, `sync` Sync, `width` Width
+- out: `out`, `sine`, `triangle`, `saw`, `pulse`
+
+**Ten resonances** `tenband`. After the Serge resonant equalizer. Ten bands at uneven places, from 29 hz to 11 khz, so that they never sound like a chord. Each can be drawn up until it rings or down until it is gone. What leaves can go round again.
+
+- in: `in` In, `back` Go round, `ring` Ring, `much` How much
+- out: `out`, `odd`, `even`
+
+**Struck filter** `struck`. After the Serge variable Q filter. Four ways out at once, and a strike that rings it like a small drum with no sound going in. Keep level stops a high resonance from shouting. Near the top it sings by itself.
+
+- in: `in` In, `hz` Pitch, `ring` Resonance, `strike` Strike, `level` Keep level, `drive` Drive
+- out: `out`, `low`, `high`, `notch`
+
+**Inclining filter** `incline`. After the Serge variable slope filter. The steepness of the cut is itself a movement, from nothing at all to a sharp edge, on three ways out at once.
+
+- in: `in` In, `hz` Cutoff, `steep` Steepness, `ring` Resonance, `second` Second in
+- out: `low`, `band`, `high`
+
+**Window** `window`. After the Serge variable bandwidth filter. Lets one stretch of a sound through, as wide as you like, without any ringing of its own. Rest is everything outside the window.
+
+- in: `in` In, `hz` Middle, `wide` Width
+- out: `out`, `rest`
+
+**Ring** `ring`. After the Serge ring modulator. Slides from the first sound alone, through one shaking the other, to only their sums and differences. Leak is what a real one lets past.
+
+- in: `a` A, `b` B, `depth` Depth, `leak` Leak, `bite` Bite
+- out: `out`, `shaken`
+
+**Every so many** `stairs`. After the Serge divide by N comparator. Counts each time A climbs over B, ticks at every so many, and climbs a stair of whole tones as it counts, which is a melody.
+
+- in: `a` A, `b` B, `by` Every, `slack` Slack, `reset` Reset
+- out: `stair`, `tick`, `above`
+
+**By two to eight** `divisions`. After the pulse dividers Ken Stone drew for the Serge, and Divide and Conquer. One clock in, seven slower ones out, all counted from the same first beat.
+
+- in: `in` In, `width` Stay open, `reset` Reset
+- out: `by2`, `by3`, `by4`, `by5`, `by6`, `by7`, `by8`
+
+**Long envelope** `long`. After the Serge extended ADSR: wait, rise, fall, stay, let go, one knob that hurries all of it, and a trigger that begins it again without letting go.
+
+- in: `gate` Gate, `again` Again, `wait` Wait, `rise` Rise, `fall` Fall, `stay` Stay, `away` Let go, `both` All faster, `bend` Bend
+- out: `out`, `under`, `end`
+
+**Random source** `random`. After the Serge random source: everything it calls random, side by side. A voltage that wanders, one that jumps, ticks at no fixed time, two noises, and a dirty saw that cannot hold its pitch.
+
+- in: `hz` Speed, `take` Take, `loose` Uneven, `saw` Dirty saw
+- out: `wander`, `jump`, `ticks`, `white`, `pink`, `dirty`, `taken`
+
+**Touch plates** `plates`. After the Serge touch keyboard sequencer. Sixteen plates with four drawn values each. A clock walks over them, or a key you press jumps to its plate and the walk goes on from there. All reads the four rows one after another, sixty-four in line.
+
+- in: `clock` Clock, `hz` Speed, `count` How many, `glide` Glide on a, `hold` Hold, `reset` Reset
+- out: `a`, `b`, `c`, `d`, `all`, `key`, `gate`, `press`
+- choices: `way` (forward, backward, there and back, any); `keys` (keys do not touch it, keys touch the plates)
+
+**Crossfade** `fade`. After the Serge crossfaders: from one to the other, evenly loud or in a straight line. Other is what you are not hearing.
+
+- in: `a` A, `b` B, `at` From a to b
+- out: `out`, `other`
+- choices: `how` (evenly loud, straight)
+
+**Flip** `flip`. After the flip-flop in the Serge active processor. Turns over at every tick, or is set and let go by two different ones.
+
+- in: `in` Turn over, `set` Set, `clear` Clear
+- out: `out`, `not`
+
+**Twenty stages** `twenty`. After the long phaser in the Random*Source panels. Twenty stages with a slow sweep of their own, a different one for each ear, and a way back that turns it from a swirl to a pipe.
+
+- in: `in` In, `hz` Centre, `speed` Sweep, `depth` Sweep, far, `back` Go round, `apart` Ears apart
+- out: `l`, `r`
+- choices: `how` (swirl, only the pitch shakes)
+
+**Bucket flanger** `bucket`. After the bucket brigade flanger in the Random*Source panels. A very short memory that sweeps by itself, or bounces like a dropped ball. The slower its buckets, the darker they carry.
+
+- in: `in` In, `time` Time, `speed` Sweep, `depth` Sweep, far, `bounce` Bounce, `back` Go round, `mix` Mix
+- out: `out`, `wet`
+
+**Five cell folder** `timbre`. After the folder in a complex oscillator of the Buchla kind, as it is in the Random*Source low pass gate and timbre panel. Five cells wake up one after another as the sound gets stronger, and each cuts a new valley into it.
+
+- in: `in` In, `fold` Fold, `lean` Lean, `tone` Darken
+- out: `out`
+
+**Ten steps** `ten`. After the double ten-step oscillator Ian Fritz drew. One wave of ten drawn heights, read by two dividers of the same fast clock, so the two are always in a simple ratio. Ring is one times the other.
+
+- in: `hz` Pitch, `one` First, slower by, `two` Second, slower by, `mix` Mix, `ring` Ring, `fm` FM
+- out: `out`, `first`, `second`, `ring`
+
+**Five edges** `five`. After a shaper Ian Fritz drew: five thresholds that travel through one saw, so one voice comes out as five that drift against each other.
+
+- in: `in` In, `move` Move, `apart` Apart, `hard` Hard, `speed` Drift
+- out: `out`, `saws`
+
+**Coupling** `coupler`. In a real case the modules lean on each other through the wires they share. Join the end of your patch to In and these three to a pitch, a fold and a filter: each pass leaves a mark on the next, and the longer it plays the more it has changed.
+
+- in: `in` In, `much` How much, `mark` Leaves a mark, `forget` Forgets in
+- out: `pitch`, `fold`, `filter`, `warm`
+
+## Chaos
+
+**Jerk** `jerk`. After the jerk circuits of Nonlinearcircuits: three slow sums in a ring with one bent place in it. It goes round and, once it is hot enough, never the same way twice: cold, it finds a loop and stays in it. At a few hz it is a hand that will not repeat itself, at a few hundred a rough tone.
+
+- in: `hz` Speed, `heat` Heat, `push` Push
+- out: `x`, `y`, `z`
+- choices: `how` (a crease, two wells, a bowl)
+
+**Three sloths** `sloth`. After the Sloths of Nonlinearcircuits. Three beings that circle two places and cannot decide, the first in the time you set, the others much slower. One turn can last ten hours. Up and down are what is left when they pull against each other. They begin somewhere else each time they are made.
+
+- in: `turn` One turn, `apart` Speeds apart, `heat` Heat
+- out: `a`, `b`, `c`, `up`, `down`
+
+**Swirl** `swirl`. Three more ways of never settling: a coil that throws itself out and falls back in, a double scroll like the one in Chua's circuit, and a wanderer that walks through a lattice. Join a sound to Push and it stumbles.
+
+- in: `hz` Speed, `heat` Heat, `push` Push
+- out: `x`, `y`, `z`
+- choices: `how` (coil, double scroll, lattice)
+
+**Four at once** `hyper`. After the hyperchaos modules of Nonlinearcircuits and Ian Fritz. A fourth sum in the ring makes it come apart in two directions at once, so it is harder to foresee than any of the others. Four outs that belong together.
+
+- in: `hz` Speed, `heat` Heat, `push` Push
+- out: `x`, `y`, `z`, `w`
+- choices: `how` (thrown out and caught, four in a ring)
+
+**Neuron** `neuron`. After the Neuron of Nonlinearcircuits. Adds up three things and turns over when they come to more than it can stand. A little of what it answers comes back, so it hangs on. With a sound in, it tears; with movements, it decides.
+
+- in: `a` A, `b` B, `c` C, `sense` Can stand, `answer` Answer, `hang` Hangs on, `slow` Slow
+- out: `out`, `not`
+
+**Difference** `apart`. After the difference rectifier of Nonlinearcircuits. Two sounds pull up, two pull down. What is left over comes out of one side or the other, never both.
+
+- in: `a` Up, `b` Up too, `c` Down, `d` Down too
+- out: `up`, `down`, `both`, `raw`
+
+**Three neurons** `genie`. After GENiE of Nonlinearcircuits. Three neurons that listen to each other and to themselves. Without anything joined they argue. Lay a sound on one and all three answer.
+
+- in: `a` A, `b` B, `c` C, `hz` Speed, `sense` Can stand, `tangle` Tangle
+- out: `a`, `b`, `c`, `up`, `down`
+
+**Splash** `splash`. After Let's Splosh of Nonlinearcircuits. Four sounds go in, eight different leftovers come out: every way of setting two against two, and one against the rest.
+
+- in: `a` A, `b` B, `c` C, `d` D
+- out: `o1`, `o2`, `o3`, `o4`, `o5`, `o6`, `o7`, `o8`
+
+**Squid** `squid`. After the Squid Axon of Nonlinearcircuits. Four places that hand a value along at every tick. The last comes back to the first twice, once plain and once bent, which is enough to keep it going for ever.
+
+- in: `clock` Clock, `hz` Speed, `in` In, `back` Comes back, `bent` Comes back bent, `slur` Slur
+- out: `a`, `b`, `c`, `d`
+
+**Eight doors** `doors`. After Statues of Nonlinearcircuits. One sound, eight ways out, and three gates that spell which door is open. A door that closes can keep the last thing it saw.
+
+- in: `in` In, `one` One, `two` Two, `four` Four
+- out: `a`, `b`, `c`, `d`, `e`, `f`, `g`, `h`
+- choices: `keep` (shut is nothing, shut keeps the last)
+
+**Four gates, sixteen** `sixteen`. After Numberwang of Nonlinearcircuits. Four gates or plain waves go in, and exactly one of sixteen is open at any moment. Join four slow waves of different speeds and it becomes a drummer.
+
+- in: `a` A, `b` B, `c` C, `d` D, `over` Counts above
+- out: `g0`, `g1`, `g2`, `g3`, `g4`, `g5`, `g6`, `g7`, `g8`, `g9`, `g10`, `g11`, `g12`, `g13`, `g14`, `g15`
+
+**Up, none, down** `three`. After Signum of Nonlinearcircuits: says only whether something is above, below or near nothing. Near is as wide as you like. Turned is the second sound, made positive, silent or negative by the first.
+
+- in: `in` In, `near` Near, `other` Second
+- out: `out`, `turned`, `above`, `below`
+
+**Halvings** `halvings`. After Divine CMOS of Nonlinearcircuits. A tone or a clock is halved, and halved again, five times. Draw how much of each you want: with a tone it is a rough organ below it, with a clock a stair that repeats after thirty-two.
+
+- in: `in` In, `slur` Slur, `reset` Reset
+- out: `out`, `h2`, `h4`, `h8`, `h16`, `h32`
+
+**Two locks** `locks`. After the Mobius PiLL of Nonlinearcircuits: two tones that each try to catch the other. With a light grip they beat, with a firm one they agree, and between the two they quarrel. Join a sound to In and the first chases that instead.
+
+- in: `hz` Pitch, `apart` Second, apart, `grip` Grip, `slow` Slow to follow, `in` In
+- out: `out`, `a`, `b`, `word`
+
+**Six at once** `cluster`. After the clusters of Nonlinearcircuits: six rough tones on one chip that hear each other through its walls. Spread takes them from one beating tone to a chord nobody chose.
+
+- in: `hz` Pitch, `spread` Spread, `walls` Hear each other, `round` Round, `unlike` Unlike
+- out: `l`, `r`
+
+**Murky echo** `murk`. After Delay No More of Nonlinearcircuits: an echo with too little memory. The longer you ask it to remember, the worse it does: darker, noisier, torn into steps.
+
+- in: `in` In, `time` Time, `back` Go round, `murk` Murk, `mix` Mix
+- out: `out`, `wet`
+
+**Little world** `automaton`. After the cellular automata sequencer of Nonlinearcircuits. Sixteen cells in a ring; at each tick every one looks at its two neighbours and one rule out of 256 says whether it lives. 30 and 110 never settle, 90 draws triangles, 184 is traffic.
+
+- in: `clock` Clock, `hz` Speed, `rule` Rule, `stir` Stir, `again` Begin again
+- out: `out`, `a`, `b`, `c`, `d`, `alive`
+
+**Inside out** `inside`. After the reverse sigmoid of Nonlinearcircuits. The opposite of soft clipping: the middle is pressed flat and the edges are thrown outward, so a quiet sound almost goes and a loud one snaps.
+
+- in: `in` In, `drive` Drive, `amt` How much
+- out: `out`
+
 ## Sources
 
 **Oscillator** `osc`. A plain wave: sine, triangle, saw, pulse and all between. FM goes through zero.

@@ -11,6 +11,9 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Byte steps, queues, pins and a graph** make sequences out of switches and cords.
 - **An oscilloscope**, with its own switch: the wave, its spectrum, one sound against another, and its pitch and level in numbers. Off, it costs nothing.
 - **Counting, choosing and measuring**: counters, bags, odds, turns, even spreads, ramps in step, a looper, and parts that hear a blow or say how bright a sound is.
+- **Slopes, folds and chaos**: forty-one circuits after the Serge system, Random\*Source and Nonlinearcircuits, worked out anew. A slope that can be nearly anything, folds, struck and leaning filters, touch plates, sloths that take hours over one turn. The chaotic ones draw their paths as they go. [Which module is which part](docs/CIRCUITS.md).
+- **A matrix**: the same cables as a table. Click to join, drag for how much.
+- **A field of sounds**: about two hundred variations of your voice, laid out by how they sound. Move the ring among them and the voice becomes what lies there.
 - **Cells** are parts made of parts. `three sisters` and `cold survey` are cells: go in and see how they are made.
 - **Every part opens** into its recipe, a few lines that can be changed while it sounds.
 - **Faces**: a few knobs, faders, pads and lines laid out over a patch turn it into a voice for somebody to play. One knob can move many numbers. Presets go with it.
@@ -33,6 +36,7 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 ## More
 
 - [docs/PARTS.md](docs/PARTS.md): every part, its ins and outs.
+- [docs/CIRCUITS.md](docs/CIRCUITS.md): from a module you know to the part that does it.
 - [docs/RECIPES.md](docs/RECIPES.md): the small language parts are written in.
 - [docs/SHARING.md](docs/SHARING.md): giving a voice to another project or chat.
 - [docs/VOICE.md](docs/VOICE.md): what a voice file with a face holds.
@@ -41,4 +45,4 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 
 `src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app, `android/` the Android app.
 
-`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, `node tools/ui5.mjs` for the scope, and `node tools/phone.mjs` for a phone. `node tools/more.mjs` measures the parts in `src/more.js`. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip
+`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, `node tools/ui5.mjs` for the scope, `node tools/ui6.mjs` for the matrix and the field, `node tools/circuits.mjs` for the slopes and chaos, and `node tools/phone.mjs` for a phone. `node tools/more.mjs` measures the parts in `src/more.js`. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip
