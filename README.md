@@ -12,6 +12,9 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **An oscilloscope**, with its own switch: the wave, its spectrum, one sound against another, and its pitch and level in numbers. Off, it costs nothing.
 - **Counting, choosing and measuring**: counters, bags, odds, turns, even spreads, ramps in step, a looper, and parts that hear a blow or say how bright a sound is.
 - **Slopes, folds and chaos**: forty-one circuits after the Serge system, Random\*Source and Nonlinearcircuits, worked out anew. A slope that can be nearly anything, folds, struck and leaning filters, touch plates, sloths that take hours over one turn. The chaotic ones draw their paths as they go. [Which module is which part](docs/CIRCUITS.md).
+- **Fields of points**: eleven parts after GRM Tools Atelier, worked out anew. Combs, tape heads, pitch shifters, bands, tones and playheads, up to sixteen in one part, each a point you drag. [Which module is which part](docs/ATELIER.md).
+- **Memories** for every part, with a slow way from one to the next, and a surprise.
+- **Panels**: the same patch as a rack, with knobs, faders, switches, buttons, lights, jacks and hanging cables. Not loaded until it is switched on.
 - **A matrix**: the same cables as a table. Click to join, drag for how much.
 - **A field of sounds**: about two hundred variations of your voice, laid out by how they sound. Move the ring among them and the voice becomes what lies there.
 - **Cells** are parts made of parts. `three sisters` and `cold survey` are cells: go in and see how they are made.

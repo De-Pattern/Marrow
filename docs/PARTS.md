@@ -687,6 +687,71 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `out`, `open`
 - choices: `how` (lets the loud through, lets the quiet through)
 
+## Fields of points
+
+**Comb field** `combs`. After Comb of GRM Atelier. Up to sixteen strings with no body, each a very short echo that feeds itself. Across is pitch, up is how long it rings; past twenty seconds it never stops. Warp bends the overtones away from each other, Phase listens in the middle of the string.
+
+- in: `in` In, `other` In, right, `shift` Transposition, `scale` Decay scale, `damp` Damp, `warp` Warp, `phase` Phase, `pre` Predelay, to half a second, `spread` Spread, `gain` Gain, `mix` Mix, `stir` Stir, `pace` Stir speed, `ease` Stir, late to sudden
+- out: `l`, `r`
+- choices: `moves` (pitch, decay, gain, predelay)
+
+**Tape heads** `heads`. After Time of GRM Atelier. Ten seconds of tape and up to sixteen heads that read it, each with a filter of its own. Slow the tape and it holds more, but worse. Fade: at nothing, moving a head bends the pitch; with some, it slips across without bending.
+
+- in: `in` In, `other` In, right, `scale` Delay scale, `shift` Cutoff, transposed, `back` Feedback, `rotate` Rotate, `band` Bandpass, `fade` Repitch, fade, `speed` Tape speed, `clear` Wipe the tape, `spread` Spread, `gain` Gain, `mix` Mix, `stir` Stir, `pace` Stir speed, `ease` Stir, late to sudden
+- out: `l`, `r`
+- choices: `moves` (delay, cutoff, gain)
+
+**Shifter field** `shifters`. After Pitch of GRM Atelier. Each point is a pitch shifter with its own memory: two grains that take turns, read faster or slower than they were written. Across is how late, up is how far it is moved. Small grains with Detect off growl; frozen ones can be walked through by hand.
+
+- in: `in` In, `other` In, right, `freeze` Freeze, `scale` Delay ratio, `rate` Rate, `back` Feedback, `window` Window, `detect` Detect, `rotate` Rotate, `clear` Wipe the memory, `spread` Spread, `gain` Gain, `mix` Mix, `stir` Stir, `pace` Stir speed, `ease` Stir, late to sudden
+- out: `l`, `r`
+- choices: `most` (2, 4, 8); `moves` (delay, pitch, gain)
+
+**Band field** `strips`. After Band of GRM Atelier. Each point lets one stretch of the sound through, or, with its width below nothing, takes one out; all of them are added up. As steep as you like. At the far left a point is a low pass or a high pass. It is forty milliseconds late.
+
+- in: `in` In, `other` In, right, `shift` Transposition, `slope` Slope, in semitones, `bump` Bump, `spread` Spread, `gain` Gain, `mix` Mix, `stir` Stir, `pace` Stir speed, `ease` Stir, late to sudden
+- out: `l`, `r`
+- choices: `moves` (pitch, width, gain)
+
+**Tone field** `tones`. After Gen of GRM Atelier. Up to sixteen tones that share one wave, mixed from a sine, a triangle, a pulse and a filtered noise. They sound until they are stopped. Put a sound in and each can follow it, or make way for it; with Select up, each hears only its own pitch, which is a vocoder.
+
+- in: `in` In, `other` In, right, `gate` Gate, `ratio` Ratio, `shift` Transposition, `sine` Sine, `sbend` Sine, bent, `tri` Triangle, `tbend` Saw to triangle, `rect` Pulse, `rbend` Square to click, `noise` Noise, `nbend` Noise, low to narrow, `follow` Makes way, follows, `react` React, `select` Select, `spread` Spread, `gain` Gain, `mix` Mix, `stir` Stir, `pace` Stir speed, `ease` Stir, late to sudden
+- out: `l`, `r`
+- choices: `moves` (pitch, gain, timbre)
+
+**Playheads** `reels`. After Play of GRM Atelier. Drop a recording on it, or open Record and it keeps what comes in. Up to sixteen playheads go round one region of it, each at its own pitch and from its own place. A tiny region with much fade is a cloud of grains; slant at the left makes a drone into blows.
+
+- in: `in` In, `other` In, right, `trig` From the start, `play` Play, `record` Record, `rate` Rate, `shift` Transposition, `place` Position, `dur` Duration, `fade` Fade, `slant` Slant, `bend` Ease, `click` Declick, `spread` Spread, `gain` Gain, `mix` Mix, `stir` Stir, `pace` Stir speed, `ease` Stir, late to sudden
+- out: `l`, `r`, `pos`
+- choices: `rate` (a number); `loop` (once, round and round); `most` (5, 20, 60); `moves` (position, pitch, gain, duration)
+
+**Distance** `remote`. After Gain of GRM Atelier. A fader that takes a sound away instead of only down: the further, the duller, the later, and the more of the room comes with it. Move it quickly and the pitch bends, as when something drives past.
+
+- in: `in` In, `other` In, right, `gain` Gain, `trim` Trim, `muffle` Muffle, `far` Distance, `gain2` Right, nearer or further
+- out: `l`, `r`
+
+**Meters** `meters`. After Viz of GRM Atelier. How loud each ear is, its highest peak, and how alike the two are: a line that stands up is one sound in both, a cloud is two, and a line that lies down is one that will vanish in mono. The picture of its waves and pitches is under scope.
+
+- in: `in` In, `other` In, right, `over` Over
+- out: `l`, `r`, `loud`, `alike`
+
+**Agitation** `agitate`. After Agitation of GRM Atelier. Picks a new height at every step and goes there. Its six outs share the knobs, but each wanders by itself. From a drift nobody hears to a plain up and down, from slow to a rattle.
+
+- in: `amp` Amplitude, `hz` Frequency, `ease` Ease, late to sudden, `slant` Slant, `cyclic` Cyclic, `jitter` Jitter, `runs` Running
+- out: `a`, `b`, `c`, `d`, `e`, `f`
+- choices: `as` (each by itself, all together)
+
+**Tamer** `tame`. After Control of GRM Atelier. One value to steer many things with: it can follow slowly, arrive late, and go on repeating what you did with it. Join a movement to Value and it is a filter for movements.
+
+- in: `value` Value, `smooth` Smoothing time, `slant` Slant, `late` Delay, s, `loop` Loop
+- out: `out`
+
+**Peaks** `peaks`. After Peak of GRM Atelier. A rise and a fall, set off by a key or a gate, or going round. Chance decides each time and for each of the four outs separately whether anything happens, so four tones on four outs make their own rhythm.
+
+- in: `trig` Trigger, `time` Time, `slant` Slant, `ease` Ease, log to exp, `wait` Delay, s, `again` Repeat, `chance` Chance, `amp` Amplitude
+- out: `a`, `b`, `c`, `d`, `end`
+- choices: `hold` (falls at once, waits at the top while held); `round` (once, round and round)
+
 ## Small parts
 
 **One pole** `pole`. The smallest filter there is: one capacitor.
