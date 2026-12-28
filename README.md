@@ -29,6 +29,8 @@ Windows: take `Marrow-win64.zip` from the releases, unpack all of it, run `Marro
 
 Mac: take `Marrow-mac.zip` ([docs/MAC.md](docs/MAC.md)). Android 8 or later: take `Marrow-android.apk` ([docs/ANDROID.md](docs/ANDROID.md)). Neither is signed by a store, so each asks once.
 
+With a finger: tap a dot on the right of a part, then tap where the cable should go, or drag from the dot and let the end snap. Tap a cable or a part for a small bar: take away, how much, join, closer. Closer shows one part alone. Centre brings you back to the middle, and once more shows everything. Below the patch, two fingers spread or slide the picture.
+
 iPhone and iPad: open the page in Safari, or sideload `Marrow-ios-unsigned.ipa`: [docs/IPHONE.md](docs/IPHONE.md).
 
 From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http://localhost:4848. There is nothing to install or build.
@@ -45,4 +47,4 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 
 `src/lang.js` turns a patch into code, `src/c.js` into C, `src/kit.js` is every part, `src/host.js` plays it in the page. `app/` is the screen, `patches/voices.js` the voices and cells, `desktop/` the Windows window, `ios/` the iPhone app, `android/` the Android app.
 
-`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, `node tools/ui5.mjs` for the scope, `node tools/ui6.mjs` for the matrix and the field, `node tools/circuits.mjs` for the slopes and chaos, and `node tools/phone.mjs` for a phone. `node tools/more.mjs` measures the parts in `src/more.js`. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip
+`node tools/test.mjs` checks every part and voice, compares the C with the JavaScript (it wants gcc) and tries 200 random patches. `node tools/ui.mjs` drives the page with a mouse in a hidden, muted browser (it wants Playwright). `node tools/ui2.mjs` does the same for faces, keeping and matching, `node tools/ui3.mjs` for the ink, `node tools/ui5.mjs` for the scope, `node tools/phone.mjs` and `node tools/phone2.mjs` do it with fingers on a small screen, `node tools/ui6.mjs` for the matrix and the field, and `node tools/circuits.mjs` for the slopes and chaos. `node tools/more.mjs` measures the parts in `src/more.js`. `node tools/test.mjs 1/4` to `4/4` run side by side. `node tools/art/pen.mjs` works out the pen's pictures again. `node tools/parts.mjs` writes PARTS.md again. `node tools/pack.mjs` makes the Windows zip
