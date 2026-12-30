@@ -1,0 +1,3 @@
+// The one thing the page may ask of the computer: the folder your patches are in. It names files inside that folder and nothing else; main.cjs checks every name.
+const { contextBridge, ipcRenderer } = require('electron'), ask = (what, ...a) => ipcRenderer.invoke('folder', what, ...a);
+contextBridge.exposeInMainWorld('marrowFolder', { list: () => ask('list'), read: f => ask('read', String(f)), write: (f, text, over) => ask('write', String(f), String(text), !!over), choose: () => ask('choose'), usual: () => ask('usual'), show: f => ask('show', f == null ? null : String(f)), bin: f => ask('bin', String(f)) });

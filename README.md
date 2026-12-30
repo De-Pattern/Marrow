@@ -15,6 +15,7 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Slopes, folds and chaos**: forty-one circuits after the Serge system, Random\*Source and Nonlinearcircuits, worked out anew. A slope that can be nearly anything, folds, struck and leaning filters, touch plates, sloths that take hours over one turn. The chaotic ones draw their paths as they go. [Which module is which part](docs/CIRCUITS.md).
 - **Fields of points**: eleven parts after GRM Tools Atelier, worked out anew. Combs, tape heads, pitch shifters, bands, tones and playheads, up to sixteen in one part, each a point you drag. [Which module is which part](docs/ATELIER.md).
 - **Nebula**: a recording that goes round, heard through a phase vocoder and as grains, after the Qu-Bit Nebulae v2, with the Alex T blend as a switch. [How it is laid out](docs/NEBULA.md).
+- **Wolves**: seven howls among the voices, worked out from curves, nothing recorded. One gives a different howl each time you press.
 - **Rows that grow**: touch a value and it becomes a big fader with a minus and a plus. *look* can stand them up as a desk of faders instead.
 - **Memories** for every part, with a slow way from one to the next, and a surprise.
 - **Panels**: the same patch as a rack, with knobs, faders, switches, buttons, lights, jacks and hanging cables. Not loaded until it is switched on.
@@ -27,7 +28,7 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Faces**: a few knobs, faders, pads and lines laid out over a patch turn it into a voice for somebody to play. One knob can move many numbers. Presets go with it.
 - **Match** measures a sound of your own, says in words what it is, begins a voice from it and brings it nearer.
 - **Percussion**: a beat that is late on purpose, a low drum, found things and shaped hiss that never sound twice the same.
-- **Yours** keeps what you save, with the versions before it.
+- **Yours** keeps what you save, with the versions before it. In the programs for Windows and Mac it is a folder of your own: Documents/Marrow Patches, or any other you choose there. Save writes files into it, and patches you put in it by hand show up.
 - **A synthesizer on one page**: a voice as one file that plays in any browser.
 - **Export** gives a zip: the patch, one JavaScript module, one C file and a note on how to use them.
 

@@ -1,0 +1,20 @@
+// Your patches as files in a folder you can see: Documents/Marrow Patches, or another you choose.
+const { app, dialog, ipcMain, shell } = require('electron'), fs = require('node:fs'), fsp = require('node:fs/promises'), path = require('node:path');
+const kept = () => path.join(app.getPath('userData'), 'folder.json'), usual = () => path.join(process.env.MARROW_DOCS || app.getPath('documents'), 'Marrow Patches');
+let chosen, seen = new Map(); const chose = () => { if (chosen === undefined) { try { chosen = JSON.parse(fs.readFileSync(kept(), 'utf8')).folder || null; } catch { chosen = null; } } return chosen; }, where = () => chose() || usual();
+// a chosen folder that is gone (a stick pulled out) is said to be gone, not made again somewhere else
+const ready = async () => { const d = where(); if (!chose()) await fsp.mkdir(d, { recursive: true }); else if (!fs.existsSync(d)) throw new Error('the folder is not there: ' + d); return d; };
+const at = (d, f) => { const p = path.resolve(d, f); if (!p.startsWith(path.resolve(d) + path.sep) || !/\.json$/i.test(p) || /[<>:"|?*\u0000-\u001f]/.test(f)) throw new Error('that is not a file of the folder.'); return p; };
+async function walk(d, sub, deep, out) { for (const e of await fsp.readdir(path.join(d, sub), { withFileTypes: true })) { if (out.length >= 2000 || e.name.startsWith('.')) continue; const f = sub ? sub + '/' + e.name : e.name; if (e.isDirectory() && deep) await walk(d, f, deep - 1, out).catch(() => {}); else if (e.isFile() && /\.json$/i.test(e.name)) out.push(f); } return out; }
+async function one(d, f) { const p = path.join(d, f), s = await fsp.stat(p), k = p + '|' + s.mtimeMs + '|' + s.size; let x = seen.get(k); if (!x) { x = { ok: false }; try { if (s.size < 64e6) { const q = JSON.parse(await fsp.readFile(p, 'utf8')); if (q && Array.isArray(q.nodes) && Array.isArray(q.cables)) x = { ok: true, name: String(q.name || ''), about: String(q.about || '').slice(0, 200), kind: q.panel && q.panel.items && q.panel.items.length ? 'voice' : 'patch' }; } } catch { /* not a patch */ } if (seen.size > 4000) seen.clear(); seen.set(k, x); } return { file: f, at: s.mtimeMs, ...x }; }
+const DO = {
+  async list() { const d = await ready(), l = await walk(d, '', 2, []), files = []; for (let i = 0; i < l.length; i += 16) files.push(...await Promise.all(l.slice(i, i + 16).map(f => one(d, f).catch(() => null)))); return { path: d, usual: !chose(), files: files.filter(Boolean) }; },
+  async read(w, f) { return fsp.readFile(at(await ready(), f), 'utf8'); },
+  // written beside and then moved into place, so that a stop halfway never leaves half a patch. Without over, a file that is there already is left alone
+  async write(w, f, text, over) { const p = at(await ready(), f); if (!over && fs.existsSync(p)) return false; await fsp.mkdir(path.dirname(p), { recursive: true }); const t = p + '.' + process.pid + '.part'; try { await fsp.writeFile(t, text); await fsp.rename(t, p); } catch (e) { await fsp.rm(t, { force: true }); throw e; } return true; },
+  async choose(w) { const r = await dialog.showOpenDialog(w, { title: 'The folder for your patches', defaultPath: where(), properties: ['openDirectory', 'createDirectory'] }); if (r.canceled || !r.filePaths[0]) return false; set(r.filePaths[0]); return true; },
+  async usual() { set(null); return true; },
+  async show(w, f) { const d = await ready(); if (f) shell.showItemInFolder(at(d, f)); else { const e = await shell.openPath(d); if (e) throw new Error(e); } return true; },
+  async bin(w, f) { await shell.trashItem(at(await ready(), f)); return true; } };
+const set = d => { fs.writeFileSync(kept(), JSON.stringify({ folder: d })); chosen = d; };
+exports.where = where; exports.start = (home, win) => ipcMain.handle('folder', async (e, what, ...a) => { if (!e.senderFrame || !e.senderFrame.url.startsWith(home) || !Object.hasOwn(DO, what)) throw new Error('no'); try { return { ok: await DO[what](win(), ...a) }; } catch (x) { return { no: String(x && x.message || x) }; } });
