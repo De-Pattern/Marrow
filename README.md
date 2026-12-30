@@ -14,6 +14,7 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Counting, choosing and measuring**: counters, bags, odds, turns, even spreads, ramps in step, a looper, and parts that hear a blow or say how bright a sound is.
 - **Slopes, folds and chaos**: forty-one circuits after the Serge system, Random\*Source and Nonlinearcircuits, worked out anew. A slope that can be nearly anything, folds, struck and leaning filters, touch plates, sloths that take hours over one turn. The chaotic ones draw their paths as they go. [Which module is which part](docs/CIRCUITS.md).
 - **Spectra, switches and more**: twenty parts after modules by Make Noise, Befaco and Xaoc, worked out anew. A prism that sings the spectrum of whatever it hears, an eight way switch that is also a sequencer, ten noise machines, a spring tank, six hundred sines at once. [docs/MAKERS.md](docs/MAKERS.md) goes from the module you know to the part that does it.
+- **Whole panels**: three panels after the Serge system, jack for jack, in Marrow's own colours and dots: twenty-seven modules with banana jacks, their collars coloured by what they carry, nothing joined until you join it. One click puts a whole panel in the rack, and each has a voice that shows it cabled.
 - **A tip on every part**: point at one in the list, or hold a finger on it, and it says what it is in plain words, like *wavefolder: distortion*.
 - **Fields of points**: eleven parts after GRM Tools Atelier, worked out anew. Combs, tape heads, pitch shifters, bands, tones and playheads, up to sixteen in one part, each a point you drag. [Which module is which part](docs/ATELIER.md).
 - **Nebula**: a recording that goes round, heard through a phase vocoder and as grains, after the Qu-Bit Nebulae v2, with the Alex T blend as a switch. [How it is laid out](docs/NEBULA.md).
@@ -50,6 +51,7 @@ From this folder: `Start Marrow.bat`, or `node tools/serve.mjs`, then open http:
 
 - [docs/PARTS.md](docs/PARTS.md): every part, its ins and outs.
 - [docs/CIRCUITS.md](docs/CIRCUITS.md): from a module you know to the part that does it.
+- [docs/PANELS.md](docs/PANELS.md): the banana panels, how to patch them, and which is after which.
 - [docs/RECIPES.md](docs/RECIPES.md): the small language parts are written in.
 - [docs/SHARING.md](docs/SHARING.md): giving a voice to another project or chat.
 - [docs/VOICE.md](docs/VOICE.md): what a voice file with a face holds.

@@ -858,6 +858,157 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `a`, `b`, `c`, `d`, `end`
 - choices: `hold` (falls at once, waits at the top while held); `round` (once, round and round)
 
+## Banana panels
+
+**Timbral oscillator, panel** `nto`. After the Serge new timbral oscillator, whole. Saw, triangle, sine and pulse side by side, and Variable, which turns from sine through triangle and saw to pulse. Two pitch jacks at once, two more that glide, FM through zero, and a switch that makes all of it a hundred times slower.
+
+- in: `wvc` VC wave, `v1` 1v/oct, `v2` 1v/oct 2, `wamt` VC wave, `fm` In FM, `p1` VC porta, `wave` Wave, `fmvc` VC FM, `p2` Porta 2, `sync` Sync, `lin` Lin FM, `porta` Porta, `fvc` VC F, `fine` Fine, `famt` VC F, `hz` Pitch
+- out: `saw`, `tri`, `sine`, `vary`, `pulse`
+- choices: `range` (high, low)
+
+**Mixer and fuzz, panel** `mixfuzz`. After the Serge mixer with a fuzz in it. Mix is clean. Fuzz is not, not even with Drive all the way down: pushed further, the top of the wave jumps over to the other side. The second knob adds to the right and takes away to the left.
+
+- in: `drive` Drive, `aux` Aux in, `in1` In 1, `l1` In 1, `in2` In 2, `l2` In 2
+- out: `mix`, `fuzz`
+
+**Gate and two oscillators, panel** `gateosc`. After the Serge gate with two sine oscillators under it. The gate opens straight or lets go slowly and goes dull as it shuts, and multiplies by whatever is at Mod. The two sines are quiet partners for FM; the second also gives itself a quarter turn later.
+
+- in: `in` In, `lin` Lin, `log` Log, `gain` Gain, `mod` Mod, `v1` 1v/oct 1, `v2` 1v/oct 2, `both` 1v/o both, `vc1` VC 1, `vc2` VC 2, `a1` VC 1, `a2` VC 2, `f1` Freq 1, `f2` Freq 2
+- out: `out`, `sine1`, `sine2`, `cos`
+- choices: `how` (straight, soft)
+
+**Wave multipliers, panel** `wavem`. After the Serge wave multipliers: three different ones on one plate. The top one opens like a gate and squares the sound up. The middle one folds it back on itself again and again: the first jack both halves, the second only one. The last stands the lower half up, once, twice, three times.
+
+- in: `in1` In 1, `c1` VC 1, `l1` VC, `in2` In 2, `one2` Half 2, `c2` VC 2, `a2` VC 2, `f2` Fold 2, `in3` In 3, `one3` Also 3, `c3` VC 3, `a3` VC 3, `f3` Fold 3
+- out: `o1`, `o2`, `sq3`, `o3`
+- choices: `hard` (low, high)
+
+**Smooth, stepped and noise, panel** `gto`. After the Serge smooth and stepped generator with its noises beside it. Smooth slides after what comes in; join Cycle to In and it swings by itself. Stepped takes a new value at each Sample and keeps it: give it the crooked saw at S/H and it is random. Coupler says which of the two is higher.
+
+- in: `rvc` VC smooth, `in1` In, smooth, `ramt` VC rate, `ro` 1v/o smooth, `rate` Rate, `hold` Hold, `take` Sample, `svc` VC stepped, `in2` In, stepped, `samt` VC rate 2, `so` 1v/o step, `srate` Rate 2
+- out: `smooth`, `cyc1`, `coupler`, `hot`, `cyc2`, `stepped`, `white`, `pink`, `sh`
+- choices: `how` (a step, free, stops)
+
+**Two slopes, panel** `gts`. After the Serge dual slopes. Each climbs and falls once at every Trigger, or follows what comes in as slowly as it is told. Join End to its own Trigger and it goes round, slow as a tide or fast enough to be a note. A clock too fast for it comes out divided.
+
+- in: `t1` Trig 1, `t2` Trig 2, `in1` In 1, `in2` In 2, `o1` 1v/o 1, `o2` 1v/o 2, `vc1` VC 1, `vc2` VC 2, `a1` VC 1, `a2` VC 2, `r1` Rise 1, `r2` Rise 2, `f1` Fall 1, `f2` Fall 2
+- out: `out1`, `out2`, `end1`, `end2`
+- choices: `to1` (rise, both, fall); `to2` (rise, both, fall)
+
+**Variable Q filter, panel** `vcfq`. After the Serge variable Q filter. Four ways out at once. A tick at Trig strikes it, and it rings like a small drum with nothing going in. The second way in holds itself back as the ring grows, so that it never shouts.
+
+- in: `in1` In, `agc` AGC in, `lev` In, `trig` Trig in, `in2` In 2, `voct` 1v/oct, `qvc` VC Q, `fvc` VC F, `qa` VC Q, `fa` VC F, `q` Q, `hz` Freq
+- out: `band`, `high`, `notch`, `low`
+- choices: `range` (high, low)
+
+**Stereo mixer, panel** `stereop`. After the Serge stereo mixer. Two ways in, each with its own loudness and place, and a jack to move either. What comes in at Aux goes straight through to its side.
+
+- in: `auxl` Aux l, `auxr` Aux r, `in1` In 1, `in2` In 2, `pc1` VC pan 1, `pc2` VC pan 2, `p1` Pan 1, `p2` Pan 2, `gc1` VC gain 1, `gc2` VC gain 2, `g1` Gain 1, `g2` Gain 2
+- out: `left`, `right`
+
+**Positive slews, panel** `pslew`. After the paper-faced Serge positive slew, two of them. The way up takes its time, the way down does not. Start sends it up once; join the lower tick to Start and it goes round, from seconds to a note. Sustain holds it at the top.
+
+- in: `vc1` VC 1, `in1` In 1, `o1` 1v/o 1, `a1` VC 1, `go1` Start 1, `r1` Rate 1, `sus1` Sustain 1, `vc2` VC 2, `in2` In 2, `o2` 1v/o 2, `a2` VC 2, `go2` Start 2, `r2` Rate 2, `sus2` Sustain 2
+- out: `out1`, `on1`, `off1`, `out2`, `on2`, `off2`
+
+**Negative slews, panel** `nslew`. After the paper-faced Serge negative slew, two of them. Up at once, down in its own time: a tick at In is a blow that dies away. The tick out says when it is nearly gone.
+
+- in: `vc1` VC 1, `in1` In 1, `o1` 1v/o 1, `a1` VC 1, `r1` Rate 1, `vc2` VC 2, `in2` In 2, `o2` 1v/o 2, `a2` VC 2, `r2` Rate 2
+- out: `gone1`, `out1`, `gone2`, `out2`
+
+**Smooth and stepped, panel** `ssgp`. After the paper-faced Serge smooth and stepped generator. One half slides, the other takes a value at each Sample and keeps it. Join Cycle to In and either swings by itself. Coupler says which of them is higher: feed it back and it stops repeating itself.
+
+- in: `rvc` VC smooth, `in1` In, smooth, `ramt` VC rate, `ro` 1v/o smooth, `rate` Rate, `hold` Hold, `take` Sample, `svc` VC stepped, `in2` In, stepped, `samt` VC rate 2, `so` 1v/o step, `srate` Rate 2
+- out: `smooth`, `cyc1`, `coupler`, `hot`, `cyc2`, `stepped`
+- choices: `how` (a step, free, stops)
+
+**Envelope, panel** `envp`. After the paper-faced Serge envelope generator. It climbs, waits as long as its window is open, and falls. Start sends it off, Cycle keeps it going round, Hold stops it where it is. Size is how high, and Duration stretches the whole of it.
+
+- in: `oct` 1v/oct, `go` Start, `round` Cycle, `size` Size, `hold` Hold, `win` Window, `dur` Duration, `rise` Rise, `da` Duration, `fall` Fall
+- out: `end`, `out`, `gate`
+
+**Two gates, panel** `gatep`. After the paper-faced Serge dual gate. Each is opened by its knob, in a straight line at Lin or as the ear hears at Log. Switched to Mod it turns over instead of shutting, so two sounds become their sums and differences.
+
+- in: `in1` In 1, `l1` Gain 1, `lin1` Lin 1, `log1` Log 1, `mod1` Mod 1, `in2` In 2, `l2` Gain 2, `lin2` Lin 2, `log2` Log 2, `mod2` Mod 2
+- out: `out1`, `out2`
+- choices: `how1` (dc, ac, mod); `how2` (dc, ac, mod)
+
+**Filter, panel** `pfilt`. After the paper-faced Serge filter: low, band and high at once, soft in what it takes in, with a ring that grows slowly and only whistles at the very end. The jack at the top is a plain way through to the outside.
+
+- in: `thru` In, through, `in` In, `fvc` VC freq, `lev` Gain, `fa` VC freq, `hz` Freq, `q` Q
+- out: `bal`, `high`, `band`, `low`
+- choices: `range` (high, low)
+
+**Equal power processor, panel** `uepap`. After the Serge universal equal power audio processor: four gates in two pairs. The knob at the bottom of a pair fades or pans between its two, evenly loud all the way. Everything can be moved by a jack, and the two at the top are the pairs mixed.
+
+- in: `i12` In 1+2, `i34` In 3+4, `i1` In 1, `i2` In 2, `i3` In 3, `i4` In 4, `c1` VC 1, `c2` VC 2, `c3` VC 3, `c4` VC 4, `g12` Gain 1+2, `c12` VC 1+2, `c34` VC 3+4, `g34` Gain 3+4, `f12` VC pan 1, `p12` Pan 1 2, `p34` Pan 3 4, `f34` VC pan 3
+- out: `m13`, `m12`, `m34`, `m24`, `o1`, `o2`, `o3`, `o4`
+
+**Noise source, panel** `noisep`. After the Serge noise source: white, pink, and a crooked saw made to be sampled. Every tick at Sample, or every press, takes a new chance value and keeps it: one from nothing up, one to both sides.
+
+- in: `down` Press, `take` Sample
+- out: `white`, `pink`, `sh`, `shb`, `step`, `stepb`
+
+**Pitch and envelope follower, panel** `pefp`. After a pitch and envelope follower of the seventies, as it was built into large Serge systems. Give it any sound: it hears how high it is, how loud it is, and when it begins. Preamp and Compress are the sound itself, PW the same sound as a square.
+
+- in: `in` Line in, `lev` Level, `sens` Trigger, `sens2` Again, `tune` Tuning
+- out: `pre`, `comp`, `pw`, `trig`, `gate`, `lin`, `log`, `oct`
+- choices: `keep` (track, hold)
+
+**Two mixers, panel** `dualmix`. After the Serge dual audio mixer. Three ways in with a knob each, a fourth that goes straight in, twice over.
+
+- in: `a1` a in 1, `la1` a level 1, `a2` a in 2, `la2` a level 2, `a3` a in 3, `la3` a level 3, `a4` a in 4, `b1` b in 1, `lb1` b level 1, `b2` b in 2, `lb2` b level 2, `b3` b in 3, `lb3` b level 3, `b4` b in 4
+- out: `outa`, `outb`
+
+**Extended envelope, panel** `xadsr`. After the Serge extended ADSR: wait, climb, fall, stay, let go, and every one of the five can be moved by its own jack. Trig begins it again without letting go. 1v/oct hurries all of it, as a small thing is quicker than a large one.
+
+- in: `gate` Gate, `trig` Trig, `waitc` VC Delay, `wait` Delay, `risec` VC Attack, `rise` Attack, `fallc` VC Decay, `fall` Decay, `stayc` VC Sustain, `stay` Sustain, `awayc` VC Release, `away` Release, `oct` 1v/oct
+- out: `out`, `end`
+- choices: `reach` (short, middle, long)
+
+**Ring, panel** `ringp`. After the Serge ring modulator. X and Y each have a jack that makes them louder, and the knob goes from X alone to only their sums and differences.
+
+- in: `y` Y, `yc` VC Y, `x` X, `xc` VC X, `mode` X to X by Y
+- out: `out`
+
+**VCA, panel** `vcap`. After the Serge voltage controlled amplifier. One way in that forgets what stands still and one that keeps it, opened in a straight line or as the ear hears.
+
+- in: `ac` AC in, `dc` DC in, `lin` Lin, `log` Log, `gain` Gain
+- out: `out`
+
+**Triple waveshaper, panel** `twsp`. After the Serge triple waveshaper. Each lets a wave climb and then turns it over the further it is pushed, so a saw comes out nearly a sine, and further on something new. With the switch at All, what comes in at the first goes into every one that has nothing of its own.
+
+- in: `i1` In 1, `w1` Shape 1, `c1` VC1 1, `d1` VC2 1, `i2` In 2, `w2` Shape 2, `c2` VC1 2, `d2` VC2 2, `i3` In 3, `w3` Shape 3, `c3` VC1 3, `d3` VC2 3
+- out: `o1`, `o2`, `o3`
+- choices: `all` (apart, all)
+
+**Scaling buffers, panel** `bufp`. After the Serge scaling buffers, two of them. The first knob says how much and which way up, the second lifts or lowers it all.
+
+- in: `sa` Scale a, `oa` Offset a, `ina` In a, `sb` Scale b, `ob` Offset b, `inb` In b
+- out: `outa`, `outb`
+
+**Precision oscillator, panel** `pcop`. After the Serge precision oscillator. A plain one that keeps its tune: saw, triangle and a sine, two pitch jacks, and FM.
+
+- in: `fm` FM in, `v1` 1v/oct, `lin` FM in, `v2` 1v/oct 2, `fvc` VC F, `sync` Sync, `fa` VC F, `fine` Fine, `hz` Pitch
+- out: `saw`, `sine`, `tri`
+- choices: `range` (high, low)
+
+**Universal slopes, panel** `dusgp`. After the Serge dual universal slope generator: one shape with a hundred uses. An envelope, a follower, a slur, a clock, a divider, a slow wave, a tone. VC moves the climb, the fall or both. Join End to Trig and it goes round.
+
+- in: `r1` Rise 1, `in1` In 1, `a1` VC 1, `vc1` VC in 1, `f1` Fall 1, `v1` 1v/oct 1, `t1` Trig 1, `r2` Rise 2, `in2` In 2, `a2` VC 2, `vc2` VC in 2, `f2` Fall 2, `v2` 1v/oct 2, `t2` Trig 2
+- out: `end1`, `out1`, `inv1`, `end2`, `out2`, `inv2`
+- choices: `to1` (rise, both, fall); `to2` (rise, both, fall)
+
+**Variable bandwidth filter, panel** `vbfp`. After the Serge variable bandwidth filter. A window with two soft edges and no ring of its own: where its middle is and how wide it stands are two knobs and four jacks. Each edge can also be had alone.
+
+- in: `in` In, `wo` 1v/oct width, `fo` 1v/oct freq, `wvc` VC width, `fvc` VC F, `wa` VC width, `fa` VC F, `wide` Width, `hz` Freq
+- out: `lo`, `width`, `hib`, `hi`, `lob`
+
+**Two comparators, panel** `cmpp`. Two comparators on a narrow plate. Each says whether what comes in is above its knob, and gives the opposite beside it. A sound becomes a square, a slow movement becomes a tick.
+
+- in: `ina` In a, `ta` Above a, `inb` In b, `tb` Above b
+- out: `a`, `na`, `b`, `nb`
+
 ## Small parts
 
 **One pole** `pole`. The smallest filter there is: one capacitor.

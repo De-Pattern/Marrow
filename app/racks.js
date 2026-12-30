@@ -1,0 +1,6 @@
+// A whole panel at once: its parts side by side in the rack, with nothing joined yet.
+import { S, add, did, g, join, say } from './state.js'; import { PANEL, fit, pick } from './view.js'; import { KIT } from '../src/kit.js'; import { RACKS } from '../src/serge.js';
+export const racksFor = q => RACKS.filter(r => !q || (r.name + ' ' + r.about + ' serge panel rack system modular banana').toLowerCase().includes(q));
+export function rackUp(r) { const N = [...g().nodes], row = N.length ? Math.max(...N.map(n => n.rack[0])) + 1 : 0, low = N.length ? Math.max(...N.map(n => n.y)) + 330 : 0, left = N.length ? Math.min(...N.map(n => n.x)) : 0, made = [];
+  r.rows.forEach((l, i) => { let x = 0; l.forEach((k, j) => { const n = add(k, left + j * 204, low + i * 420); n.rack = [row + i, x]; n.of = r.name; x += PANEL.m.WD(n) / PANEL.m.HP; made.push(n); }); });
+  if (!S.path.length && !N.some(n => n.kind === 'out')) { const last = made[r.rows[0].length - 1], o = add('out', last.x + 204, low); o.rack = [row, last.rack[1] + PANEL.m.WD(last) / PANEL.m.HP]; const m = made.find(n => n.kind === 'stereop'); if (m) { join([m.id, 'left'], [o.id, 'left']); join([m.id, 'right'], [o.id, 'right']); } } did(); pick([]); fit(); say(r.name + (KIT[made[0].kind].plate ? ': nothing is joined yet. Ways out stand on dark ground: draw a cable from one to any other jack.' : '')); return made; }
