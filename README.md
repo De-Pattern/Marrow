@@ -21,7 +21,7 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Wolves**: seven howls among the voices, worked out from curves, nothing recorded. One gives a different howl each time you press.
 - **Rows that grow**: touch a value and it becomes a big fader with a minus and a plus. *look* can stand them up as a desk of faders instead.
 - **Memories** for every part, with a slow way from one to the next, and a surprise.
-- **Panels**: the same patch as a rack, with knobs, faders, switches, buttons, lights, jacks and hanging cables. Not loaded until it is switched on.
+- **Panels**: the same patch as a rack. Every part has a plate: jacks coloured by what they carry, ways out on dark ground, a small jack under each knob, and a drawing for its family. Either end of a cable can be picked up and moved to another jack, or let go in the open to take it away. Not loaded until it is switched on. The earlier plates are under look.
 - **Whole pixels**: letters, lines and shading are made of dots that sit exactly on the screen's own, day and night. *look* goes back to smooth, sets how many times a second things move, and can show a level under every part.
 - **A game controller** plays: the left stick is the hand, the buttons are notes.
 - **A matrix**: the same cables as a table. Click to join, drag for how much.
