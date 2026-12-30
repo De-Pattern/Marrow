@@ -112,6 +112,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `out`, `dot`, `dense`, `tension`, `snap`, `x`, `y`
 - choices: `go` (always, while a key is held, from each strike)
 
+**Radar** `radar`. Balls rolling on a surface, and a sweep that finds them. Throw one and it keeps going: over hills, round holes, off the walls and off the others. Each one it finds is a blow, two that come close are a warning, and where they are and how fast they go can move anything.
+
+- in: `launch` Throw, `tiltx` Tilt across, `tilty` Tilt up, `rub` Friction, `time` Time, `hz` Sweep speed, `hill` Hills, `bounce` Bounce, `pull` Pull together, `near` Warns within, `every` Throws again, s, `len` Pulse length
+- out: `x`, `y`, `speed`, `far`, `angle`, `x2`, `y2`, `x3`, `y3`, `ping`, `where`, `hit`, `near`, `zone`
+- choices: `start` (each key throws them, only throw does, they roll while a key is held); `sweep` (a line that turns, a ring that grows, a line that crosses); `edge` (walls, out one side, in the other); `meet` (they knock, they pass)
+
 **Syrup** `syrup`. Makes any movement thick. Thin, it runs after what goes in. Thick, it hangs back and stretches like honey, then lets go all at once and swings into place. Tension climbs as it stretches, Snap is the moment it breaks. Any cable can be made thick this way: right click it.
 
 - in: `in` In, `thick` Viscosity, `reach` Stretches to, `back` Lets go in, `swing` Swings

@@ -1,5 +1,5 @@
 // Every part of Marrow, each a short recipe in the language that lang.js explains.
-import { INK, SYRUP } from './ink.js'; import { more } from './more.js'; import { circuits } from './circuits.js'; import { workshop } from './workshop.js';
+import { INK, SYRUP } from './ink.js'; import { RADAR } from './radar.js'; import { more } from './more.js'; import { circuits } from './circuits.js'; import { workshop } from './workshop.js';
 // in: port: [value, unit, low, high, label]   units: sig (sound or movement), amt 0..1, bi -1..1, n number, oct octaves, hz, s seconds, x times, hzl Hz that can be minus, db
 // ctl: a movement, not a sound   pass: as fast or slow as what comes in   once: runs once for all the notes   track: follows the note when it is added
 const def = (o => (k, d) => { o[k] = d; d.set = d.set || {}; return d; }), K = {}, add = def(K); export const KIT = K;
@@ -53,6 +53,7 @@ add('lorenz', { label: 'Weather', group: 'Movement', about: 'Three movements tha
 add('rungler', { label: 'Rungler', group: 'Movement', about: 'Eight switches in a row that pass a bit along: patterns that nearly repeat.', in: { clock: [0, 'sig', -1, 1, 'Clock'], data: [0, 'sig', -1, 1, 'Data'], loop: [0.5, 'amt', 0, 1, 'Loop'] }, out: ['out', 'bit'], arr: { s: 8 }, st: { z: 0 }, run: `if($clock>0&&@z<=0){let l=@s[7];for(var k=7;k>0;k--)@s[k]=@s[k-1];${ROLL}let d=$data>0?1:0;let x=${U}*0.5+0.5<$loop?l:abs(d-l);@s[0]=x;%out=(@s[7]*4+@s[6]*2+@s[4])/3.5-1;%bit=l*2-1;}@z=$clock;` });
 
 add('ink', INK);
+add('radar', RADAR);
 add('syrup', SYRUP);
 
 // ---- sources
