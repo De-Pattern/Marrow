@@ -15,7 +15,7 @@ const SAFE = /^[A-Za-z][A-Za-z0-9_]*$/;
 export const CURVES = {
   line: x => x, abs: x => `abs(${x})`, plus: x => `max(0,${x})`, minus: x => `max(0,-(${x}))`, square: x => `(${x})*abs(${x})`, cube: x => `(${x})*(${x})*(${x})`, soft: x => `sat(3*(${x}))`, fold: x => `sn(0.25*(${x}))`, gate: x => `((${x})>0.5?1:0)`, flip: x => `(1-(${x}))`
 };
-const WORDS = new Set('let var if else for sin cos tan tanh exp log pow abs floor sqrt min max atan atan2 clamp lerp sat sn exp2 wrap I LCG blep SR ISR TAU STRIKE GATE PITCH VEL PRESS HX HY HS HD LUCK EXTL EXTR'.split(' '));
+const WORDS = new Set('let var if else for sin cos tan tanh exp log pow abs floor sqrt min max atan atan2 clamp lerp sat sn exp2 wrap I LCG blep FFT FAR SR ISR TAU STRIKE GATE PITCH VEL PRESS HX HY HS HD LUCK EXTL EXTR'.split(' '));
 
 // what a node is: its ports, outs, memory and code. A cell is opened before this; one with its own recipe (def) uses that
 export function defOf(n) {
@@ -35,9 +35,9 @@ function own(n) {
 function check(src, d, bad) {
   const c = src.replace(/\/\/[^\n]*/g, ''), mine = new Set(), re = /([$@%^#]|(?<!&)&)([A-Za-z_]\w*)(\s*\[)?|(\d+\.?\d*(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?)|([A-Za-z_]\w*)|(&&|\|\||[-+*\/%<>=!?:;,(){}\[\]&|^\s]|\.)/gy; for (const m of c.matchAll(/\b(?:let|var)\s+([^;]*)/g)) for (const q of m[1].split(',')) { const w = q.trim().match(/^[A-Za-z_]\w*/); if (w) mine.add(w[0]); }
   let at = 0; while (at < c.length) { re.lastIndex = at; const m = re.exec(c); if (!m) bad(`"${c.slice(at, at + 12)}" is not part of the language`); at = re.lastIndex;
-    if (m[1]) { const k = m[2], has = { $: d.in, '#': d.in, '@': { ...d.st, ...d.arr, r: 1 }, '^': d.set, '&': d.data }[m[1]]; if (m[1] === '%' ? !d.out.includes(k) : !Object.prototype.hasOwnProperty.call(has, k)) bad(`${m[1]}${k} has not been named`); if (m[3] && !(m[1] === '@' && d.arr[k]) && m[1] !== '&') bad(`${m[1]}${k} is not a list`); if (!m[3] && ((m[1] === '@' && d.arr[k]) || m[1] === '&')) bad(`${m[1]}${k} is a list and needs [ ]`); }
+    if (m[1]) { const k = m[2], has = { $: d.in, '#': d.in, '@': { ...d.st, ...d.arr, r: 1 }, '^': d.set, '&': d.data }[m[1]]; if (m[1] === '%' ? !d.out.includes(k) : !Object.prototype.hasOwnProperty.call(has, k)) bad(`${m[1]}${k} has not been named`); if (m[3] && !(m[1] === '@' && d.arr[k]) && m[1] !== '&') bad(`${m[1]}${k} is not a list`); if (!m[3] && ((m[1] === '@' && d.arr[k]) || m[1] === '&') && !/FFT\([^()]*$/.test(c.slice(0, m.index))) bad(`${m[1]}${k} is a list and needs [ ]`); }
     else if (m[5] && !WORDS.has(m[5]) && !mine.has(m[5])) bad(`"${m[5]}" is not a word it knows`); else if (m[6] === '.') bad('a full stop stands alone'); else if (m[6] === '[') bad('[ ] only comes after a list'); }
-  try { new Function(tr(c, 'z', d, {}, 'js', () => 0, () => 0)); } catch (e) { bad(e.message); }
+  try { new Function(tr(c.replace(/\bFAR\([^()]*\)\s*\{/g, '{'), 'z', d, {}, 'js', () => 0, () => 0)); } catch (e) { bad(e.message); }
 }
 
 // port units. exp: what comes in by cable counts in octaves (or doublings); lin: it is added
@@ -72,6 +72,8 @@ function toC(s) {
   return out;
 }
 
+// FAR(a,b,K){ ... } in a recipe is heavy work done now and then. It becomes a function of its own, so the fast part stays small and quick. It sees the part's lists and what it is handed; a name in capitals is a whole number
+function hoist(text, lists, fixed, C, out) { let at; while ((at = text.search(/\bFAR\(/)) >= 0) { const e = text.indexOf(')', at), args = text.slice(at + 4, e).split(',').map(s => s.trim()), b = text.indexOf('{', e); let d = 0, i = b; if (b < 0 || text.slice(e + 1, b).trim() || args.some(k => !/^[A-Za-z_]\w*$/.test(k))) throw new Error('FAR( ) wants names, and { } after it'); do { if (text[i] === '{') d++; else if (text[i] === '}') d--; i++; } while (d); const code = text.slice(b, i), use = [...new Set(code.match(/\b[A-Za-z_]\w*/g))].filter(k => lists.has(k)), name = 'far' + out.length + '_'; if (/\bFAR\(/.test(code)) throw new Error('one FAR( ) cannot stand inside another'); out.push(C ? `static void ${name}(const double SR,const double ISR,${use.map(k => (fixed.has(k) ? 'const ' : '') + 'MEM_*const ' + k + ',').join('')}${args.map(k => (/^[A-Z]/.test(k) ? 'int ' : 'double ') + k).join(',')})${code.replace(/^\{/, '{(void)SR;(void)ISR;')}` : `function ${name}(${[...use, ...args].join(',')})${code}`); text = text.slice(0, at) + `${name}(${[...(C ? ['SR', 'ISR'] : []), ...use, ...args].join(',')});` + text.slice(i); } return text; }
 // a clock, a pattern or a button that goes by itself: one for all the notes, deaf to the keys. While a patch has one, a note is always standing by for it to play
 function alone(n) { const k = KIT[n.kind === 'own' ? n.from : n.kind] || {}; if (!(k.always || n.runs && k.runs)) return; const f = s => s && s.replace(/\bSTRIKE\b/g, '0').replace(/\bGATE\b/g, '1'); n.free = 1; n.once = 1; n.d = { ...n.d, bus: 1, run: f(n.d.run) }; for (const q of ['coef', 'init']) if (n.d[q]) n.d[q] = f(n.d[q]); if (n.kind === 'func') n.set = { ...n.set, start: 1 }; }
 // outs that are a blow or a gate, not a height: a note that is on its way out hears no more of them
@@ -113,17 +115,20 @@ export function compile(patch, lang = 'js') {
     let ins = ''; const all = (d.coef || '') + d.run; for (const p in d.in) { if (!new RegExp('\\$' + p + '\\b').test(all)) continue; const cs = into.get(n.id + '.' + p) || [], u = UNITS[d.in[p][1]] || UNITS.n, key = n.src && p === 'in' ? n.src.join('.') : n.id + '.' + p, b = par(key, n.in && n.in[p] !== undefined ? n.in[p] : d.in[p][0]); const sum = cs.map(c => one(c, g, undefined, g && (d.bus || n.up) ? 1 : 0)).join('+'); ins += `${C ? 'double' : 'const'} ${n.id}i_${p}=${!cs.length ? b : u.exp ? `${b}*exp2(${sum})` : `${b}+${sum}`};`; }
     body[w] += `{/* ${(n.name || d.label || n.kind).replace(/[^\w ]/g, '')} */${ins}${d.coef ? (n.fast ? '{' : `if((i&15)${C ? '==' : '==='}0){`) + t(d.coef) + '}' : ''}${t(d.run)}}\n`; if (d.init) inits[w] += `{${t(d.init)}}\n`; tap[w].push(`${n.id}o_${d.out[0] || 'none'}`);
   }
-  return { run: L.nodes.some(n => n.free) ? 1 : 0, gates, L, params, pid, cross, back, S, A, D, body, inits, tap, show, voices, out: order.filter(n => n.kind === 'out') };
+  const far = [], fixed = new Set(D.map(d => d[0])), lists = new Set([...A.v, ...A.g].map(a => a[0]).concat([...fixed])); for (const w of ['v', 'g']) body[w] = hoist(body[w], lists, fixed, C, far);
+  return { far, run: L.nodes.some(n => n.free) ? 1 : 0, gates, L, params, pid, cross, back, S, A, D, body, inits, tap, show, voices, out: order.filter(n => n.kind === 'out') };
 }
 
 // ---- JavaScript ------------------------------------------------------------------------------------------------------------------------------
 export const HELP = `const {sin,cos,tan,exp,log,pow,abs,floor,sqrt,min,max,atan,atan2,tanh}=Math,TAU=6.283185307179586,ISR=1/SR,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,wrap=x=>x-floor(x),exp2=x=>exp(0.6931471805599453*(x>20?20:x<-20?-20:x)),I=x=>x|0,LCG=x=>(Math.imul(x|0,1664525)+1013904223)|0;
-const sat=x=>x>3?1:x<-3?-1:x*(27+x*x)/(27+9*x*x),sn=p=>{let x=p-floor(p);x=x>0.75?x-1:x>0.25?0.5-x:x;const y=x*x;return x*(6.283185307179586+y*(-41.34170224039975+y*(81.60524927607504+y*(-76.70585975306136+y*(42.05869394489765-y*14.9)))));},blep=(t,d)=>{if(t<d){t/=d;return t+t-t*t-1;}if(t>1-d){t=(t-1)/d;return t*t+t+t+1;}return 0;};`;
+const sat=x=>x>3?1:x<-3?-1:x*(27+x*x)/(27+9*x*x),sn=p=>{let x=p-floor(p);x=x>0.75?x-1:x>0.25?0.5-x:x;const y=x*x;return x*(6.283185307179586+y*(-41.34170224039975+y*(81.60524927607504+y*(-76.70585975306136+y*(42.05869394489765-y*14.9)))));},blep=(t,d)=>{if(t<d){t/=d;return t+t-t*t-1;}if(t>1-d){t=(t-1)/d;return t*t+t+t+1;}return 0;};
+const FFT=(re,im,tw,n)=>{for(let a=1,r=0;a<n;a++){let b=n>>1;for(;r&b;b>>=1)r^=b;r^=b;if(a<r){let t=re[a];re[a]=re[r];re[r]=t;t=im[a];im[a]=im[r];im[r]=t;}}for(let h=1;h<n;h*=2){const s=(n>>1)/h;for(let k=0;k<h;k++){const wr=tw[k*s*2],wi=tw[k*s*2+1];for(let j=k;j<n;j+=h*2){const l=j+h,xr=re[l]*wr-im[l]*wi,xi=re[l]*wi+im[l]*wr;re[l]=re[j]-xr;im[l]=im[j]-xi;re[j]+=xr;im[j]+=xi;}}}return 0;};`;
 const pull = (S, A, st, ar) => `${S.length ? 'let ' + S.map((s, i) => `${s[0]}=${st}[${i}]`).join(',') + ';' : ''}${A.length ? 'const ' + A.map((a, i) => `${a[0]}=${ar}[${i}]`).join(',') + ';' : ''}`, push = (S, st) => S.map((s, i) => `${st}[${i}]=${s[0]};`).join('');
 const seedOf = (name, salt) => { let h = 2166136261 ^ salt; for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 13)) | 1; };
 export function toJS(patch) {
   const Q = compile(patch, 'js'), { S, A, D, body, inits, cross, back, gates, params, voices, out } = Q, RUN = Q.run, heldK = cross.map((c, k) => c[2] ? k : -1).filter(k => k >= 0), seeds = (w, v) => S[w].map(s => s[1] === 'seed' ? seedOf(s[0], v) : s[1]);
   const code = `'use strict';${HELP}
+${Q.far.join('\n')}
 const NV=${voices},CH=${CH},P=Float64Array.from(${JSON.stringify(params.map(p => p[1]))}),T=Float64Array.from(P),X=new Float64Array(${Math.max(1, cross.length)}*CH),B=new Float64Array(${Math.max(1, back.length)}*CH),XH=new Float64Array(${Math.max(1, cross.length)});
 ${D.map(d => `let ${d[0]}=Float64Array.from(${JSON.stringify(d[2])});`).join('\n')}
 const S0=[${Array.from({ length: voices }, (_, v) => JSON.stringify(seeds('v', v + 1))).join(',')}],G0=${JSON.stringify(seeds('g', 99))};

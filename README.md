@@ -14,6 +14,8 @@ A place to build synthesizers from their smallest parts: by cable, by drawn line
 - **Counting, choosing and measuring**: counters, bags, odds, turns, even spreads, ramps in step, a looper, and parts that hear a blow or say how bright a sound is.
 - **Slopes, folds and chaos**: forty-one circuits after the Serge system, Random\*Source and Nonlinearcircuits, worked out anew. A slope that can be nearly anything, folds, struck and leaning filters, touch plates, sloths that take hours over one turn. The chaotic ones draw their paths as they go. [Which module is which part](docs/CIRCUITS.md).
 - **Fields of points**: eleven parts after GRM Tools Atelier, worked out anew. Combs, tape heads, pitch shifters, bands, tones and playheads, up to sixteen in one part, each a point you drag. [Which module is which part](docs/ATELIER.md).
+- **Nebula**: a recording that goes round, heard through a phase vocoder and as grains, after the Qu-Bit Nebulae v2, with the Alex T blend as a switch. [How it is laid out](docs/NEBULA.md).
+- **Rows that grow**: touch a value and it becomes a big fader with a minus and a plus. *look* can stand them up as a desk of faders instead.
 - **Memories** for every part, with a slow way from one to the next, and a surprise.
 - **Panels**: the same patch as a rack, with knobs, faders, switches, buttons, lights, jacks and hanging cables. Not loaded until it is switched on.
 - **Whole pixels**: letters, lines and shading are made of dots that sit exactly on the screen's own, day and night. *look* goes back to smooth, sets how many times a second things move, and can show a level under every part.

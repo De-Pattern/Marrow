@@ -1,0 +1,8 @@
+// The nebula's own screen: the recording, the piece of it that goes round, where it is now, and every grain that sounds.
+import { S, host, pre } from './state.js'; import { V, EXTRAFACE } from './view.js';
+export function cloudFace(c, n, x, y, w, h) { const C = V.col, L = S.live, sh = L && L.id === host.id && L.show && L.show[pre() + n.id], my = y + h * .56, A = h * .4; c.fillStyle = C.hair; c.fillRect(x, my, w, 1); if (!sh || !sh[0] || !sh[2]) return; const [q, dots, ov] = sh, rec = q[3] > .5, N = ov.length; let m = .05; for (let i = 0; i < N; i++) m = Math.max(m, ov[i]);
+  if (rec) { c.fillStyle = C.berry; c.fillRect(x + w - 5, y + 1, 4, 4); } if (rec && q[3] < 1.5) { c.fillStyle = C.berry; c.fillRect(x, my - 1, w * Math.min(1, q[5]), 3); return; } if (!(q[4] > 0)) return;
+  const a = x + q[1] * w, b = Math.max(2, q[2] * w); c.fillStyle = C.shade; c.fillRect(a, y, Math.min(b, x + w - a), h); const bars = Math.max(8, Math.min(N, Math.floor(w / 2))), s = w / bars; for (let i = 0; i < bars; i++) { let v = 0; for (let k = Math.floor(i * N / bars); k < (i + 1) * N / bars; k++) v = Math.max(v, ov[k]); const u = (i + .5) / bars, on = u >= q[1] && u <= q[1] + q[2], e = Math.max(.5, v / m * A); c.fillStyle = on ? C.ink : C.faint; c.fillRect(x + i * s, my - e, Math.max(.6, s * .5), e * 2); }
+  for (let i = 0; i < dots.length; i++) if (dots[i] >= 0) { c.fillStyle = i < dots.length / 2 ? C.berry : C.maroon; c.fillRect(x + dots[i] * w - 1, y + 2 + ((i * 7) % 24) / 24 * h * .28, 2.4, 2.4); }
+  c.fillStyle = C.maroon; c.fillRect(x + q[0] * w - .5, y, 1.5, h); }
+EXTRAFACE.cloud = cloudFace;

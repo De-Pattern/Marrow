@@ -55,9 +55,11 @@ MW clamp(double x,double a,double b){return x<a?a:x>b?b:x;} MW lerp_(double a,do
 MW exp2_(double x){return exp(0.6931471805599453*(x>20.0?20.0:x<-20.0?-20.0:x));} MW LCG(double x){return (double)(int32_t)((uint32_t)(int32_t)x*1664525u+1013904223u);} MW sat(double x){return x>3.0?1.0:x<-3.0?-1.0:x*(27.0+x*x)/(27.0+9.0*x*x);}
 MW sn(double p){double x=p-floor(p),y;x=x>0.75?x-1.0:x>0.25?0.5-x:x;y=x*x;return x*(6.283185307179586+y*(-41.34170224039975+y*(81.60524927607504+y*(-76.70585975306136+y*(42.05869394489765-y*14.9)))));}
 MW blep(double t,double d){if(t<d){t/=d;return t+t-t*t-1.0;}if(t>1.0-d){t=(t-1.0)/d;return t*t+t+t+1.0;}return 0.0;}
+static void FFT(${N}_mem*re,${N}_mem*im,const ${N}_mem*tw,int n){int a,r=0,b,h,k,j,l;for(a=1;a<n;a++){b=n>>1;for(;r&b;b>>=1)r^=b;r^=b;if(a<r){${N}_mem t=re[a];re[a]=re[r];re[r]=t;t=im[a];im[a]=im[r];im[r]=t;}}for(h=1;h<n;h*=2){const int s=(n>>1)/h;for(k=0;k<h;k++){const double wr=tw[k*s*2],wi=tw[k*s*2+1];for(j=k;j<n;j+=h*2){double xr,xi;l=j+h;xr=re[l]*wr-im[l]*wi;xi=re[l]*wi+im[l]*wr;re[l]=(${N}_mem)(re[j]-xr);im[l]=(${N}_mem)(im[j]-xi);re[j]=(${N}_mem)(re[j]+xr);im[j]=(${N}_mem)(im[j]+xi);}}}}
 #define lerp lerp_
 #define exp2 exp2_
 #define abs(x) fabs(x)
+${Q.far.join('\n').replace(/MEM_/g, N + '_mem')}
 static const double ${N}_knob0[]={
 ${rows(params.length ? params.map(p => p[1]) : [0])}};
 static const double ${N}_v0[${voices}][${Math.max(1, S.v.length)}]={${Array.from({ length: voices }, (_, v) => `{${seeds('v', v + 1)}}`).join(',\n')}};

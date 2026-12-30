@@ -693,6 +693,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `out`, `open`
 - choices: `how` (lets the loud through, lets the quiet through)
 
+**Nebula** `nebula`. After the Qu-Bit Nebulae v2. A recording goes round and is heard two ways: by a phase vocoder, which can slow it, stop it or turn it back without changing its pitch, and as grains. Blend goes from one to the other. With the Alex T blend both can sound together and the dry sound has its own knob. Drop a recording on it, or open Record and it keeps what comes in; open it again and one whole turn is written down as you hear it.
+
+- in: `in` In, `other` In, right, `record` Record, `blend` Blend, `speed` Speed, `pitch` Pitch, `start` Start, `size` Size, `density` Density, `overlap` Overlap, `window` Window, soft to hard, `dry` Dry, for alex t, `freeze` Freeze, `reset` Reset, `grain` One grain, `empty` Empty it, `wander` Grains, pitch by chance, `strew` Grains, place by chance, `pan` Grains, side by chance, `late` Grains, late by chance, `sizes` Grains, length by chance, `mute` Grains left out, `fm` Grains bent by in, `gain` Gain
+- out: `l`, `r`, `pos`, `end`
+- choices: `source` (the recording on it, what was recorded here); `blending` (as the module does, alex t, both at once); `again` (one turn, then stop, goes on for ever); `leap` (to any pitch, by whole octaves); `rate` (a number); `most` (5, 10, 20, 40)
+
 ## Fields of points
 
 **Comb field** `combs`. After Comb of GRM Atelier. Up to sixteen strings with no body, each a very short echo that feeds itself. Across is pitch, up is how long it rings; past twenty seconds it never stops. Warp bends the overtones away from each other, Phase listens in the middle of the string.
