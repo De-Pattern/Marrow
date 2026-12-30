@@ -171,6 +171,28 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `x`, `y`, `tick`
 - choices: `how` (logistic, henon, kicked spinner, gingerbread)
 
+**Sample by steps** `taker`. After the Befaco Sampling Modulator. A tone or a slow beat that takes samples of what comes in, and eight steps that say which beats count. A step drawn up ticks, one near the middle keeps silent, and one drawn down starts the row again. With nothing joined it samples a noise of its own.
+
+- in: `in` In, `clock` Clock, `hz` Speed, `reset` Restart, `which` Only on ticks, `glide` Glide
+- out: `out`, `tick`, `square`, `step`
+
+**Eight chances** `chances`. After the Befaco Random8. Eight random values change at every beat, and each can be told to repeat itself: draw its bar up and it goes round what it has, draw it down and it is new every time. Each has a row of its own length, so the eight never line up for long.
+
+- in: `clock` Clock, `hz` Speed, `count` How long a row, `apart` Lengths apart, `reset` Restart, `glide` Glide, `tone` Whole steps
+- out: `tick`, `o1`, `o2`, `o3`, `o4`, `o5`, `o6`, `o7`, `o8`
+
+**Four sways** `sways`. After the Xaoc Batumi. Four slow waves that can each go their own way, or stay a set part of a turn behind the first, or go a whole number of times slower or faster than it. Two, Three and Four say how far apart, how late or how many times.
+
+- in: `hz` Speed, `two` Two, `three` Three, `four` Four, `reset` Restart, `size` Size
+- out: `a`, `b`, `c`, `d`, `gateA`, `gateB`, `gateC`, `gateD`
+- choices: `how` (each its own, a turn behind, times slower, times faster); `wave` (sine, triangle, saw up, saw down, random steps, random glides)
+
+**Contours** `contours`. After the Xaoc Zadar. Sixteen drawn-out shapes for a blow to set off, from a pluck to a bouncing ball to a torn sheet. Any of them can be stretched toward one end, turned over, turned round, made late, repeated smaller and smaller, or gone round for ever. End sets off the next one.
+
+- in: `go` Start, `time` Time, `into` Shapes on, `bend` Stretch, `again` Times, `fade` Each smaller, `late` Late, `round` Backwards, `over` Upside down, `size` Size
+- out: `out`, `end`, `open`
+- choices: `shape` (rise and fall, pluck, swell, backwards, two blows, stairs down, stairs up and down, shiver, bouncing, thumb, late, three hills, breath, gate, crumbs, tear); `how` (once, while held, go round)
+
 ## Slopes and folds
 
 **Slope** `slope`. After the Serge slope generator, one half of it. A climb and a drop that can be nearly anything: an envelope, a follower, a slur, a movement, a tone, a delay for a tick. While it is on its way a new trigger is not heard, so a fast clock comes out divided.
@@ -293,6 +315,17 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `much` How much, `mark` Leaves a mark, `forget` Forgets in
 - out: `pitch`, `fold`, `filter`, `warm`
+
+**Twin slopes** `twin`. After the Befaco Rampage. Two slopes that are envelopes, slurs or loops, and what comes of comparing them: which is higher, the higher of the two, the lower, and a mix that leans from one to the other. Two loops of unlike length make a rhythm in More.
+
+- in: `inA` A in, `goA` A start, `riseA` A rise, `fallA` A fall, `inB` B in, `goB` B start, `riseB` B rise, `fallB` B fall, `bend` Bend, `lean` A to B
+- out: `a`, `b`, `mix`, `more`, `high`, `low`, `climbsA`, `climbsB`, `endA`, `endB`
+- choices: `how` (once, go round)
+
+**Folds and chops** `kinky`. After the Befaco Chopping Kinky. Two sounds are folded back on themselves, and then a third way out jumps between them: whenever Chop opens, or whenever the second one is above nothing. Chopped at a pitch of its own it tears.
+
+- in: `a` A, `b` B, `foldA` Fold A, `foldB` Fold B, `leanA` Lean A, `leanB` Lean B, `chop` Chop
+- out: `out`, `a`, `b`
 
 ## Chaos
 
@@ -461,6 +494,40 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - out: `out`, `pos`, `end`, `full`
 - choices: `most` (2, 5, 10, 20, 40)
 
+**Even wave** `evens`. After the Befaco Even VCO. Five waves at once from one pitch, and one of them is the reason for it: the note itself with only even harmonics above, hollow and full at the same time.
+
+- in: `hz` Pitch, `fm` FM, `width` Width, `sync` Sync
+- out: `even`, `sine`, `tri`, `saw`, `pulse`
+
+**Noise garden** `garden`. After the Befaco Noise Plethora. Ten machines that make noise, each with two things to turn, and a filter behind them. Some hiss, some gnaw, some nearly sing. Grit is single crumbs, from a few a second to a roar.
+
+- in: `x` One, `y` Two, `hz` Filter, `ring` Resonance, `crumbs` Crumbs
+- out: `out`, `raw`, `grit`, `white`
+- choices: `how` (six radios, crossed sines, rings, held hiss, pinged, worn bits, feedback, teeth, wanderers, blips); `type` (low, band, high, no filter)
+
+**Pocket voice** `pocket`. After the Befaco Pony VCO. Everything a small voice needs in one part: a wave whose FM runs backward past nothing, a fold that makes it brighter, and a level at the end. With nothing in Level it follows the key.
+
+- in: `hz` Pitch, `fm` FM, `index` How much FM, `fold` Fold, `width` Width, `sync` Sync, `level` Level
+- out: `out`, `plain`
+- choices: `wave` (sine, triangle, saw, pulse)
+
+**Six octaves** `octaves`. After the Befaco Octaves. Six pulse waves, each an octave above the last, their heights drawn by hand. A blow opens all six; Higher dies sooner lets the top ones go first, like a struck pipe organ. With nothing in Blow it stays open while a key is down.
+
+- in: `hz` Pitch, `width` Width, `sway` Widths apart, `blow` Blow, `fall` Fall, `sooner` Higher dies sooner, `fm` FM
+- out: `out`, `odd`, `even`
+
+**Throng of sines** `throng`. After the Xaoc Odessa. Up to six hundred and forty sines at once: a row of them, evenly spaced however far you like, tilted, and combed so that some stand out. Warp bends the comb and Slide draws it through the row, which sounds like a tape machine being held by the reel. Up to five rows sing together, a little apart.
+
+- in: `hz` Pitch, `fm` FM, `space` Spacing, `tilt` Tilt, `comb` Comb, `teeth` Teeth, `warp` Warp, `slide` Slide, `apart` Rows apart, `gate` Level
+- out: `out`, `odd`, `even`
+- choices: `rows` (1, 3, 5); `most` (16, 32, 64, 128)
+
+**Ripples** `ripples`. After the Xaoc Sofia. A plain wave, and in every turn of it two bursts of ripples that begin loud and die away. They start afresh with each turn, so however many there are they stay in tune and sound like a body, a throat or a bell on the note. Warp makes them crowd at one end.
+
+- in: `hz` Pitch, `fm` FM, `base` Plain wave, `one` First, `many1` First, how many, `die1` First, dies, `two` Second, `many2` Second, how many, `die2` Second, dies, `warp` Warp, `sync` Sync
+- out: `out`, `plain`, `first`, `second`
+- choices: `shape` (round, square, folded)
+
 ## Touch
 
 **Mallet** `mallet`. Something with weight that meets a surface. Join its Surface to a body’s At and the body pushes back.
@@ -524,6 +591,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `a` A, `b` B, `c` C, `wa` Weight A, `wb` Weight B, `wc` Weight C, `loss` Loss
 - out: `a`, `b`, `c`, `here`
 
+**Four peaks** `chimes`. After the Xaoc Oradea. Four sharp peaks that move together or apart, each with its own blow, its own level and either way up. However long they ring they stay equally loud. Put a sound through them, or strike them and they are four bells.
+
+- in: `in` In, `hz` Pitch, `ring` Ring, `at1` Peak 1, `at2` Peak 2, `at3` Peak 3, `at4` Peak 4, `go1` Blow 1, `go2` Blow 2, `go3` Blow 3, `go4` Blow 4, `level1` Level 1, `level2` Level 2, `level3` Level 3, `level4` Level 4, `all` Blow all
+- out: `out`, `o1`, `o2`, `o3`, `o4`
+
 ## Percussion
 
 **Beat** `beat`. Six rows of sixteen steps, each out a blow for something to be struck with. What makes it breathe is under it: swing holds back every second step, late is a hand that is never quite on time, spread lets some blows be quieter, ghosts add soft ones nobody wrote.
@@ -555,6 +627,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `other` In, right, `key` Key, `depth` How far, `touch` Touch, `hold` Hold, `back` Comes back
 - out: `l`, `r`, `way`
+
+**Four strikes** `four`. After the Befaco Percall. Four doors that open at a blow and close in their own time, mixed at the end. A blow in Two shuts One when they are tied, as a closed hat shuts an open one. Two hears One, and Four hears Three, unless you join something else.
+
+- in: `in1` In 1, `in2` In 2, `in3` In 3, `in4` In 4, `go1` Blow 1, `go2` Blow 2, `go3` Blow 3, `go4` Blow 4, `fall1` Fall 1, `fall2` Fall 2, `fall3` Fall 3, `fall4` Fall 4, `hard` Strength, `tieA` Two shuts one, `tieB` Four shuts three
+- out: `out`, `o1`, `o2`, `o3`, `o4`, `e1`, `e2`, `e3`, `e4`
 
 ## Filters
 
@@ -615,6 +692,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `low` Lowest, `high` Highest, `sharp` Sharpness, `tilt` Tilt, `slide` Slide
 - out: `out`, `odd`, `even`
 
+**Two peaks** `peaks2`. After the Xaoc Belgrad. Two filters in one body, their cutoffs held a set distance apart, in ten ways of joining them. The two peaks can shout equally or one over the other, and Cross lets each one shake the other’s cutoff.
+
+- in: `in` In, `hz` Cutoff, `span` Apart, `ring` Resonance, `lean` Which peak, `drive` Drive, `cross` Cross
+- out: `out`, `first`, `second`
+- choices: `how` (low, then low, high, then high, one stretch, two stretches, two stretches, one turned over, one hole, two holes, low and stretch, high and stretch, low and high)
+
 ## Spectrum
 
 **Vocoder** `vocoder`. One sound speaks through another, band by band. Either can be anything in the patch.
@@ -653,6 +736,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `other` Print this, `take` Take a print, `size` Length, `mix` Mix, `level` Level
 - out: `out`, `wet`
+
+**Prism** `prism`. After the Make Noise Spectraphon, one side of it. It listens to a sound, splits it into thirty-two harmonics, and sings them back at the pitch you play. Keep writes the spectrum of the moment into a row of thirty-two, and Live to kept plays from that row, where Slide moves along it. Noise and chaos are its other two natures.
+
+- in: `in` In, `hz` Pitch, `fm` FM, `partials` Partials, `slide` Slide, `focus` Focus, `from` Live to kept, `keep` Keep, `down` Even ones move, `sync` Sync
+- out: `out`, `odd`, `even`, `sine`, `sub`, `loud`
+- choices: `how` (spectrum, noise, chaos)
 
 ## Space and time
 
@@ -698,6 +787,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `other` In, right, `record` Record, `blend` Blend, `speed` Speed, `pitch` Pitch, `start` Start, `size` Size, `density` Density, `overlap` Overlap, `window` Window, soft to hard, `dry` Dry, for alex t, `freeze` Freeze, `reset` Reset, `grain` One grain, `empty` Empty it, `wander` Grains, pitch by chance, `strew` Grains, place by chance, `pan` Grains, side by chance, `late` Grains, late by chance, `sizes` Grains, length by chance, `mute` Grains left out, `fm` Grains bent by in, `gain` Gain
 - out: `l`, `r`, `pos`, `end`
 - choices: `source` (the recording on it, what was recorded here); `blending` (as the module does, alex t, both at once); `again` (one turn, then stop, goes on for ever); `leap` (to any pitch, by whole octaves); `rate` (a number); `most` (5, 10, 20, 40)
+
+**Coil spring** `coil`. After the Befaco Spring Reverb: two coiled springs in a tin tray. Low sounds run along a coil faster than high ones, so every knock comes back as a small falling chirp, again and again. Kick bumps the tray.
+
+- in: `in` In, `kick` Kick, `drip` Drip, `long` How long, `size` Coil, `tone` Dull above, `drive` Drive, `mix` Mix
+- out: `out`, `left`, `right`, `wet`
 
 ## Fields of points
 
@@ -1015,6 +1109,17 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `time` Wait
 - out: `out`, `missed`
 
+**Eight ways** `eight`. After the Befaco Muxlicer. A switch that steps through eight places: eight sounds into one, one sound out to eight, or, with nothing joined, a row of eight drawn values. Address picks the step by hand. Gates a step goes from none, whole and half to eight quick ones. Stopped, a Restart plays the row once.
+
+- in: `clock` Clock, `hz` Speed, `play` Play, `reset` Restart, `address` Address, `gates` Gates a step, `soft` Soften, `one` One to eight, `all` All eight, `i1` In 1, `i2` In 2, `i3` In 3, `i4` In 4, `i5` In 5, `i6` In 6, `i7` In 7, `i8` In 8
+- out: `out`, `gate`, `end`, `tick`, `o1`, `o2`, `o3`, `o4`, `o5`, `o6`, `o7`, `o8`, `g1`, `g2`, `g3`, `g4`, `g5`, `g6`, `g7`, `g8`
+
+**Burst** `burst`. After the Befaco Burst. One blow becomes a handful: how many, how quick, whether they hurry or tire, how evenly they fall and how many go missing. Fading goes down with each, to strike softer. Round, it begins again by itself.
+
+- in: `go` Start, `many` How many, `hz` Speed, `hurry` Hurry, `loose` Uneven, `chance` Chance, `fade` Fade
+- out: `out`, `fading`, `open`, `end`
+- choices: `how` (once, go round)
+
 ## Bits
 
 **Byte steps** `word`. Up to 64 steps, each one a byte: eight switches, worth 128 down to 1. It counts round by any number you like, so counting by 3 or 5 finds other tunes in the same steps. The row under them says which steps sound.
@@ -1069,6 +1174,11 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 
 - in: `in` In, `range` Range, `base` Lowest
 - out: `out`, `moved`
+
+**Counted tone** `counted`. After the Xaoc Berlin. An oscillator that is only a counter: Byte climbs from 0 to 255 once in every turn. Send Byte through any of the byte parts and back into Return, and what they do to numbers becomes the shape of the wave.
+
+- in: `hz` Pitch, `fm` FM, `sync` Sync, `back` Return, `turn` Counts round
+- out: `byte`, `out`, `saw`, `square`, `over`
 
 ## Measuring
 
