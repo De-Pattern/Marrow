@@ -1,0 +1,23 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: O=Marrow, CN=De-Pattern
+V2 Signer: certificate SHA-256 digest: 9d96ad46e49627eba043a2f879d0a2f2032098919fcdf0ef8a530f386696d3c5
+V2 Signer: certificate SHA-1 digest: ff8d3961b80158b06987e8aa010a6f9a24376b03
+V2 Signer: certificate MD5 digest: c71e66a979cb01d8e2d598ec1938470e
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 3072
+V2 Signer: public key SHA-256 digest: 1da82c4235154162f4070136058b74f768596e1f58a4a869c747e49259ba733d
+V2 Signer: public key SHA-1 digest: 5e80d1f4e47cb956b46038864390eb5b00c8c3d5
+V2 Signer: public key MD5 digest: db84182b7eb2eb57eb14bc6904ac862b
+package: name='io.github.depattern.marrow' versionCode='15000' versionName='0.15' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
