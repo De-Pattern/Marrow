@@ -37,6 +37,7 @@ function drawing(n, x, y, w, h) { const C = V.col, d = look(n); c.save(); c.begi
   else if (d.push) { const dn = val(n, 'down') > .5, r = h / 2 - 3; c.beginPath(); c.arc(x + w / 2, my, r, 0, 7); c.fillStyle = dn ? C.maroon : C.paper; c.fill(); c.strokeStyle = dn ? C.maroon : C.ink; c.stroke(); if (!dn) { c.beginPath(); c.arc(x + w / 2, my, r - 3.5, 0, 7); c.strokeStyle = C.hair; c.stroke(); } }
   else if (d.modal) { const M = +((n.set || {}).most ?? d.set.most[0]), md = datum(n, 'mode'), sh = S.live && S.live.id === host.id && S.live.show && S.live.show[pre() + n.id]; c.strokeStyle = C.ink; for (let k = 0; k < M; k++) { const X = x + 2 + k * (w - 4) / Math.max(1, M - 1), l = Math.min(1, (md[k * 3 + 1] ?? 1) * .5) * Math.pow(k + 1, -1.2 * (1 - val(n, 'bright'))), e = sh && sh[0] && sh[1] && S.live.on ? Math.min(1, Math.hypot(sh[0][k], sh[1][k]) * 2.2) : 0; c.globalAlpha = .28; c.beginPath(); c.moveTo(X, y + h); c.lineTo(X, y + h - 3 - l * (h - 6)); c.stroke(); if (e > .003) { c.globalAlpha = 1; c.beginPath(); c.moveTo(X, y + h); c.lineTo(X, y + h - Math.sqrt(e) * h); c.stroke(); } } c.globalAlpha = 1; }
   else if (d.ink) inkFace(n, x, y, w, h); else if (d.radar) EXTRAFACE.radar && EXTRAFACE.radar(c, n, x, y, w, h);
+  else if (d.ring) EXTRAFACE.ring && EXTRAFACE.ring(c, n, x, y, w, h);
   else if (d.cloud) EXTRAFACE.cloud && EXTRAFACE.cloud(c, n, x, y, w, h);
   else if (d.orbit) orbitFace(n, x, y, w, h);
   else if (d.world) worldFace(n, x, y, w, h);

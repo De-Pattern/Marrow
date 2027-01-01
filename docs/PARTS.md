@@ -793,6 +793,12 @@ Written by `node tools/parts.mjs`. The word in code is what a patch file calls i
 - in: `in` In, `kick` Kick, `drip` Drip, `long` How long, `size` Coil, `tone` Dull above, `drive` Drive, `mix` Mix
 - out: `out`, `left`, `right`, `wet`
 
+**Ring light** `ringlight`. After the Mannequins Silhouette. Six sounds stand in a ring and a light goes round them. What it falls on comes forward: as it is at Light, late and darkened at Shadow. All the rest stands behind, left and right of the light, and turns as the light turns. Lens says how the back is held: by its level, pressed down by the front, or with its tails cut short. Blur smears the back in time. Nothing feeds back inside: join Shadow to one of the six and it does.
+
+- in: `i1` In 1, `i2` In 2, `i3` In 3, `i4` In 4, `i5` In 5, `i6` In 6, `all` All six, `spot` Spot, once round is 1, `wide` How many it lights, `pull` Pulled to the six, `roam` Roams, `pace` Roams, speed, `focus` Focus: how late, `open` Lens, `blur` Blur, `gain` Gain
+- out: `left`, `right`, `light`, `shadow`, `place`, `held`
+- choices: `lens` (level, chain: the front ducks it, expand: tails cut short); `mix` (front and back apart, all in left and right)
+
 ## Fields of points
 
 **Comb field** `combs`. After Comb of GRM Atelier. Up to sixteen strings with no body, each a very short echo that feeds itself. Across is pitch, up is how long it rings; past twenty seconds it never stops. Warp bends the overtones away from each other, Phase listens in the middle of the string.

@@ -112,6 +112,7 @@ export const PLAIN = {
   taps: ["16-tap delay", "time effect"],
   squeeze: ["compressor", "dynamics"],
   hush: ["noise gate", "dynamics"],
+  ringlight: ["scanning mixer with delay and blur", "mixing"],
   nebula: ["granular sampler and phase vocoder", "sampling"],
   compare: ["comparator", "logic"],
   logic: ["logic gate", "logic"],
