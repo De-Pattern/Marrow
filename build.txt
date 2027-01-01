@@ -1,0 +1,26 @@
+marrow 0.15.0, Xcode 16.4 Build version 16F6 
+build/ios/device/Marrow.app/Info.plist: OK
+AppIcon60x60@2x.png
+AppIcon60x60@3x.png
+AppIcon76x76@2x~ipad.png
+AppIcon83.5x83.5@2x~ipad.png
+Assets.car
+Info.plist
+Marrow
+PkgInfo
+www
+1.5M	build/ios/device/Marrow.app
+build/ios/sim/Marrow.app/Info.plist: OK
+AppIcon60x60@2x.png
+AppIcon60x60@3x.png
+AppIcon76x76@2x~ipad.png
+AppIcon83.5x83.5@2x~ipad.png
+Assets.car
+Info.plist
+Marrow
+PkgInfo
+www
+1.5M	build/ios/sim/Marrow.app
+build/ios/sim/Marrow.app: replacing existing signature
+build/ios/device/Marrow.app/Marrow: Mach-O 64-bit executable arm64
+-rw-r--r--  1 runner  staff  519898 Jan  1 21:27 build/ios/Marrow-0.15.0-ios-unsigned.ipa

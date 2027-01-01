@@ -1,0 +1,15 @@
+simulator: 06AAB959-2B6C-4DF0-98E2-359877513300 iPhone 16 iOS-26-2
+io.github.depattern.marrow: 5003
+start 0.15.0 ios 26.2 iPhone testing
+page loaded
+zoom asked 2.00, is 1.00
+kept test.txt
+test 7 {"n":6,"secure":true,"how":"worklet","ac":"running 48000","loudest":0.712,"load":0.084,"bad":"","small":"small","size":[393,852,3],"worker":null,"db":true,"mic":true}
+test 8 {"n":7,"secure":true,"how":"worklet","ac":"running 48000","loudest":0.712,"load":0.062,"bad":"","small":"small","size":[393,852,3],"worker":null,"db":true,"mic":true}
+test 9 {"n":8,"secure":true,"how":"worklet","ac":"running 48000","loudest":0.712,"load":0.011,"bad":"","small":"small","size":[393,852,3],"worker":"works","db":true,"mic":true}
+test 10 {"n":9,"secure":true,"how":"worklet","ac":"running 48000","loudest":0.712,"load":0.014,"bad":"","small":"small","size":[393,852,3],"worker":"works","db":true,"mic":true}
+total 16
+-rw-r--r--@ 1 runner  staff  1699 Jan  1 21:31 marrow-log.txt
+-rw-r--r--  1 runner  staff    20 Jan  1 21:31 test.txt
+PASSED: a voice sounded in the app, a file from the page reached its documents and the page kept its size
+simulator: success, webkit: success
